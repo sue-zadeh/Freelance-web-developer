@@ -24,7 +24,7 @@ export function createNotificationSender(
       },
       body: JSON.stringify({
         from: 'Sue Web Studio <contact@suewebstudio.com>',
-        to: [CONTACT_EMAIL],
+        to: [CONTACT_EMAIL, 'raisianz@gmail.com'],
         reply_to: contact.email,
         ...content,
       }),

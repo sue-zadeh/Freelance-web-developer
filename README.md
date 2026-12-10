@@ -46,7 +46,7 @@ Required service variables:
 - `RESEND_API_KEY`: a valid Resend sending key with the sender domain verified
 - `CLIENT_ORIGIN=https://suewebstudio.com` (optional; the canonical origin is always allowed)
 
-The destination is fixed to **suezadeh@suewebstudio.com**. Customer addresses go in Reply-To, never the sender or recipient. The browser never receives provider credentials. Zoho is the receiving mailbox; it does not need a Zoho SMTP password. Sender: `contact@suewebstudio.com`.
+Notifications are sent to both **suezadeh@suewebstudio.com** and **raisianz@gmail.com**. Customer addresses go in Reply-To, never the sender or recipient. The browser never receives provider credentials. Zoho is the receiving mailbox; it does not need a Zoho SMTP password. Sender: `contact@suewebstudio.com`.
 
 The form saves a lead before attempting email. HTTP 201 means the email provider accepted the notification; it does **not** prove inbox delivery. HTTP 202 means the lead was saved but notification is delayed; the UI tells the visitor. HTTP 503 means saving failed, so the UI retains their draft and offers direct contact.
 

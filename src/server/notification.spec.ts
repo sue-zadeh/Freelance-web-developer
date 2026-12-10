@@ -9,7 +9,7 @@ const contact = {
   message: 'Please build a website.',
 };
 describe('Outbound email boundary', () => {
-  it('sends to Sue’s fixed inbox with the visitor in Reply-To', async () => {
+  it('sends to both of Sue’s inboxes with the visitor in Reply-To', async () => {
     const fetcher = vi
       .fn<typeof fetch>()
       .mockResolvedValue(new Response('{"id":"test-only"}', { status: 200 }));
@@ -17,7 +17,7 @@ describe('Outbound email boundary', () => {
     const [url, request] = fetcher.mock.calls[0];
     expect(url).toBe('https://api.resend.com/emails');
     const body = JSON.parse(request!.body as string);
-    expect(body.to).toEqual(['suezadeh@suewebstudio.com']);
+    expect(body.to).toEqual(['suezadeh@suewebstudio.com', 'raisianz@gmail.com']);
     expect(body.reply_to).toBe('visitor@example.com');
     expect(body.from).toBe('Sue Web Studio <contact@suewebstudio.com>');
     expect(body.text).toContain('Reference: 42');
