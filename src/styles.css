@@ -110,6 +110,17 @@ button:disabled {
   width: min(1180px, calc(100% - 64px));
   margin-inline: auto;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .section {
   overflow-x: clip;
   padding-block: 104px;

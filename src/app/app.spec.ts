@@ -4,6 +4,7 @@ import { StudioPageComponent } from './studio-page';
 import { NavbarComponent } from './components/navbar/navbar';
 import { ProjectsComponent } from './components/projects/projects';
 import { ShowroomComponent } from './components/showroom/showroom';
+import { FormPilotComponent } from './components/formpilot/formpilot';
 
 describe('One-page studio experience', () => {
   it('renders every main section and exactly one main heading without JavaScript animation gates', async () => {
@@ -21,6 +22,8 @@ describe('One-page studio experience', () => {
       'services',
       'demo',
       'projects',
+      'client-feedback',
+      'formpilot',
       'about',
       'process',
       'faq',
@@ -31,6 +34,9 @@ describe('One-page studio experience', () => {
     expect(page.querySelectorAll('[data-aos]')).toHaveLength(0);
     expect(page.textContent).toContain('Lion & Sun Society');
     expect(page.textContent).not.toContain('Hello, sue-portfolio');
+    const sections = Array.from(page.querySelectorAll('section[id]')).map((section) => section.id);
+    expect(sections.indexOf('client-feedback')).toBe(sections.indexOf('projects') + 1);
+    expect(sections.indexOf('formpilot')).toBe(sections.indexOf('client-feedback') + 1);
   });
   it('opens and closes the mobile menu with matching accessibility state', async () => {
     const fixture = TestBed.createComponent(NavbarComponent);
@@ -60,7 +66,29 @@ describe('One-page studio experience', () => {
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelector('a[href="/#projects"]')).toBeTruthy();
     expect(page.querySelector('a[href="/#contact"]')).toBeTruthy();
+    expect(page.querySelector('a[href="/#formpilot"]')).toBeTruthy();
     expect(page.querySelectorAll('[data-bs-toggle]')).toHaveLength(0);
+  });
+  it('shows all FormPilot designs, their USD prices and both secure store destinations', () => {
+    const fixture = TestBed.createComponent(FormPilotComponent);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelectorAll('.template-card')).toHaveLength(3);
+    for (const design of ['Studio Glass', 'Editorial', 'Aurora']) {
+      expect(page.textContent).toContain(design);
+    }
+    for (const price of page.querySelectorAll('.design-price')) {
+      expect(price.textContent).toContain('US$9');
+    }
+    expect(page.querySelector('.bundle-price')?.textContent).toContain('US$19');
+    expect(
+      Array.from(page.querySelectorAll('.store-links a')).map((link) => link.getAttribute('href')),
+    ).toEqual(['https://payhip.com/SueWebStudio', 'https://suezadeh.gumroad.com/']);
+    for (const link of page.querySelectorAll('.store-links a')) {
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toContain('noopener');
+    }
+    expect(page.querySelector('a[href="/#contact"]')).toBeTruthy();
   });
   it('updates the active section after a jump, rebuilds tracking on resize, and cleans up', async () => {
     const observers: {

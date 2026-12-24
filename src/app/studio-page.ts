@@ -4,13 +4,25 @@ import { HomeComponent } from './components/home/home';
 import { ProjectsComponent } from './components/projects/projects';
 import { AboutComponent } from './components/about/about';
 import { ContactComponent } from './components/contact/contact';
+import { ClientFeedbackComponent } from './components/client-feedback/client-feedback';
+import { FormPilotComponent } from './components/formpilot/formpilot';
 
 @Component({
   selector: 'app-studio-page',
-  imports: [HomeComponent, ProjectsComponent, AboutComponent, ContactComponent, RevealDirective],
+  imports: [
+    HomeComponent,
+    ProjectsComponent,
+    ClientFeedbackComponent,
+    FormPilotComponent,
+    AboutComponent,
+    ContactComponent,
+    RevealDirective,
+  ],
   template: `
     <app-home />
     <app-projects />
+    <app-client-feedback />
+    <app-formpilot />
     <app-about />
     <section id="process" class="section process-section" aria-labelledby="process-title">
       <div class="shell">

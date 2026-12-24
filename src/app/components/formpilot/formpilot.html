@@ -1,0 +1,59 @@
+<section id="formpilot" class="section formpilot-section" aria-labelledby="formpilot-title">
+  <div class="shell">
+    <div class="section-heading centered" appReveal>
+      <div>
+        <p class="eyebrow">FormPilot templates</p>
+        <h2 id="formpilot-title">A head start for your next website.</h2>
+      </div>
+      <p>
+        Three animated contact form designs with working source code, an enquiry dashboard and setup
+        guides. Choose React + TypeScript or the plain HTML edition.
+      </p>
+    </div>
+    <div class="template-grid">
+      @for (design of designs; track design.name) {
+        <article class="template-card shine-card" appReveal [revealDelay]="$index * 65">
+          <img
+            [src]="design.image"
+            [alt]="'FormPilot ' + design.name + ' contact form desktop preview'"
+            width="1440"
+            height="1031"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="template-details">
+            <h3>{{ design.name }}</h3>
+            <p class="design-price">US$9 <span>per design</span></p>
+          </div>
+        </article>
+      }
+    </div>
+    <div class="template-offer" appReveal>
+      <div>
+        <h3>Get all three designs</h3>
+        <p class="bundle-price">US$19 <span>one-time purchase</span></p>
+        <p class="offer-details">Digital download for one website. Hosting is separate.</p>
+      </div>
+      <div class="store-links" aria-label="Choose a FormPilot store">
+        <a
+          class="button light"
+          href="https://payhip.com/SueWebStudio"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Shop on Payhip<span class="sr-only"> (opens a new tab)</span></a
+        >
+        <a
+          class="button outline"
+          href="https://suezadeh.gumroad.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Shop on Gumroad<span class="sr-only"> (opens a new tab)</span></a
+        >
+      </div>
+    </div>
+    <p class="template-help">
+      Want a website built around your business?
+      <a href="/#contact">Tell me about your project</a>.
+    </p>
+  </div>
+</section>

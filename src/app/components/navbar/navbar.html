@@ -38,6 +38,13 @@
         >Projects</a
       >
       <a
+        href="/#formpilot"
+        [class.active]="activeSection() === 'formpilot'"
+        [attr.aria-current]="activeSection() === 'formpilot' ? 'location' : null"
+        (click)="closeNavbar('formpilot')"
+        >Templates</a
+      >
+      <a
         href="/#about"
         [class.active]="activeSection() === 'about'"
         [attr.aria-current]="activeSection() === 'about' ? 'location' : null"
@@ -46,8 +53,9 @@
       >
       <a class="nav-phone" href="tel:+64212049836">+64 21 204 9836</a>
       <a class="button primary nav-cta" href="/#contact" (click)="closeNavbar('contact')"
-        >Let’s talk <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg></a
-      >
+        >Let’s talk
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10" /></svg
+      ></a>
     </div>
   </nav>
 </header>

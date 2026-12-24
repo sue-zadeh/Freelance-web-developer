@@ -18,6 +18,8 @@ check('All sections are present in prerendered HTML', () => {
     'services',
     'demo',
     'projects',
+    'client-feedback',
+    'formpilot',
     'about',
     'process',
     'faq',
@@ -53,7 +55,10 @@ check('Public text and metadata describe worldwide availability', () => {
       publicText.push(element.getAttribute(attribute));
     }
   }
-  assert.doesNotMatch(publicText.join('\n'), /\b(?:auckland|new zealand|north shore)\b|(?<!\.)\bnz\b/i);
+  assert.doesNotMatch(
+    publicText.join('\n'),
+    /\b(?:auckland|new zealand|north shore)\b|(?<!\.)\bnz\b/i,
+  );
   assert.match(document.querySelector('#home').textContent, /remote projects worldwide/i);
 });
 check('Every internal section link has a target', () => {
@@ -114,6 +119,24 @@ check('All local images exist and have alt text and dimensions', () => {
     assert.ok(image.getAttribute('width'));
     assert.ok(image.getAttribute('height'));
   }
+});
+check('FormPilot prices, previews and both stores are present without JavaScript', () => {
+  const section = document.getElementById('formpilot');
+  assert.equal(section.querySelectorAll('.template-card').length, 3);
+  for (const price of section.querySelectorAll('.design-price'))
+    assert.match(price.textContent, /US\$9\b/);
+  assert.match(section.querySelector('.bundle-price').textContent, /US\$19\b/);
+  for (const destination of ['https://payhip.com/SueWebStudio', 'https://suezadeh.gumroad.com/']) {
+    const link = section.querySelector('a[href="' + destination + '"]');
+    assert.ok(link, destination);
+    assert.equal(link.getAttribute('target'), '_blank');
+    assert.ok(link.rel.includes('noopener'));
+  }
+  const sections = Array.from(document.querySelectorAll('main section[id]')).map(
+    (section) => section.id,
+  );
+  assert.equal(sections.indexOf('client-feedback'), sections.indexOf('projects') + 1);
+  assert.equal(sections.indexOf('formpilot'), sections.indexOf('client-feedback') + 1);
 });
 check('Structured data is valid and does not invent ratings', () => {
   const data = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
