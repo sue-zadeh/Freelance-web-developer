@@ -25,10 +25,10 @@
 .demo-copy > p:not(.eyebrow) {
   color: #c7bfd2;
   margin-top: 24px;
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .demo-copy .demo-note {
-  font-size: 13px !important;
+  font-size: var(--text-small) !important;
 }
 .demo-copy .text-link {
   color: #d4b9fa;
@@ -46,19 +46,20 @@
 }
 .demo-panel-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   padding: 21px 24px;
   color: #d2dece;
-  font-size: 9px;
+  font-size: var(--text-small);
   letter-spacing: 0.07em;
 }
 .concept-badge {
   border: 1px solid #a8bea466;
   border-radius: 20px;
   padding: 3px 10px;
-  font-size: 9px;
+  font-size: var(--text-small);
   letter-spacing: 0;
 }
 .scene {
@@ -262,7 +263,7 @@
 }
 .scene-help {
   color: #c5d3c5;
-  font-size: 9px;
+  font-size: var(--text-small);
   text-align: center;
   margin: 0 16px;
 }
@@ -274,19 +275,23 @@
   gap: 8px;
 }
 .view-presets {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   width: 100%;
+}
+.view-presets button {
+  flex: 1 1 96px;
 }
 .demo-toolbar button {
   background: #ffffff0c;
   border: 1px solid #a4b3a255;
   border-radius: 25px;
   min-height: 44px;
-  padding: 8px;
+  padding: 8px 12px;
   color: #e5e9df;
-  font-size: 10px;
+  font-size: var(--text-small);
+  line-height: 1.5;
   transition:
     background 0.2s,
     border-color 0.2s;
@@ -306,7 +311,7 @@
   align-items: center;
 }
 .concept-note {
-  font-size: 9px;
+  font-size: var(--text-small);
   color: #b1c2b3;
   margin: 14px 24px 20px;
 }

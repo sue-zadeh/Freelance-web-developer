@@ -3,9 +3,9 @@
 @font-face {
   font-family: 'Cairo';
   font-style: normal;
-  font-weight: 600;
+  font-weight: 400 800;
   font-display: swap;
-  src: url('/fonts/cairo-600.woff') format('woff');
+  src: url('/fonts/cairo-latin-variable.woff') format('woff');
 }
 
 :root {
@@ -22,6 +22,8 @@
   --section-text: #f5effb;
   --section-muted: #d4c6e1;
   --section-line: #82699466;
+  --text-body: 1.125rem;
+  --text-small: 1rem;
 }
 *,
 *::before,
@@ -36,9 +38,10 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font-family: 'Avenir Next', 'Segoe UI', Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.7;
+  font-family: 'Cairo', 'Segoe UI', Arial, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
 app-root,
@@ -154,7 +157,7 @@ button:disabled {
 .section-heading > p {
   color: var(--muted);
   max-width: 370px;
-  font-size: 16px;
+  font-size: var(--text-body);
 }
 .section-heading.centered {
   flex-direction: column;
@@ -177,7 +180,7 @@ button:disabled {
   border: 1px solid transparent;
   border-radius: 25px;
   padding: 13px 23px;
-  font-size: 14px;
+  font-size: var(--text-small);
   font-weight: 650;
   line-height: 1.45;
   text-decoration: none;
@@ -215,7 +218,7 @@ button:disabled {
   align-items: center;
   gap: 20px;
   font-weight: 650;
-  font-size: 14px;
+  font-size: var(--text-small);
   text-decoration: none;
   padding-block: 8px;
 }
@@ -399,7 +402,7 @@ button:disabled {
   border-radius: 11px;
   background: #251b3580;
   color: #e4c6f7;
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 .process-grid h3 {
@@ -407,7 +410,7 @@ button:disabled {
 }
 .process-grid p {
   color: var(--section-muted);
-  font-size: 14px;
+  font-size: var(--text-body);
 }
 .faq-layout {
   display: grid;
@@ -426,13 +429,13 @@ button:disabled {
 }
 .faq-list summary {
   padding: 23px 24px 23px 0;
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 650;
 }
 .faq-list details p {
   padding: 0 16px 24px 0;
   color: var(--section-muted);
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 @media (max-width: 900px) {
   .section {

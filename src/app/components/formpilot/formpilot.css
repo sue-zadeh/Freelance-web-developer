@@ -45,7 +45,7 @@
 .bundle-price span {
   display: block;
   color: var(--section-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 .template-offer {
@@ -68,7 +68,7 @@
 }
 .offer-details {
   margin-top: 16px;
-  font-size: 0.875rem;
+  font-size: var(--text-body);
 }
 .store-links {
   display: flex;

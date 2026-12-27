@@ -12,13 +12,13 @@
   line-height: 1.13;
 }
 .contact-copy h2 em {
-  font-family: Georgia, serif;
-  font-weight: 400;
+  font-family: inherit;
+  font-weight: 600;
   color: #d8b6ee;
 }
 .contact-copy > p:not(.eyebrow) {
   color: var(--section-muted);
-  font-size: 15px;
+  font-size: var(--text-body);
   margin-top: 25px;
   max-width: 370px;
 }
@@ -27,7 +27,7 @@
   align-items: center;
   gap: 18px;
   color: #f0dcff;
-  font-size: clamp(14px, 1.5vw, 18px);
+  font-size: clamp(1.125rem, 1.5vw, 1.25rem);
   font-weight: 550;
   margin-top: 31px;
   text-decoration: none;
@@ -41,7 +41,7 @@
   margin-top: 10px;
 }
 .contact-copy .contact-location {
-  font-size: 12px !important;
+  font-size: var(--text-small);
 }
 .next-step {
   display: flex;
@@ -57,14 +57,14 @@
   line-height: 1;
 }
 .next-step p {
-  font-size: 12px;
+  font-size: var(--text-body);
   color: var(--section-muted);
   max-width: 330px;
 }
 .next-step strong {
   display: block;
   color: #f4eafb;
-  font-size: 13px;
+  font-size: var(--text-body);
   margin-bottom: 7px;
 }
 .form-card {
@@ -79,7 +79,7 @@
   font-size: 24px;
 }
 .form-intro {
-  font-size: 12px;
+  font-size: var(--text-small);
   color: #62576e;
   margin-top: 10px;
   margin-bottom: 25px;
@@ -99,7 +99,7 @@
   display: block;
   color: #4f445d;
   font-weight: 600;
-  font-size: 11px;
+  font-size: var(--text-small);
   margin-bottom: 7px;
 }
 input,
@@ -120,22 +120,22 @@ textarea {
   min-height: 125px;
 }
 textarea::placeholder {
-  font-size: 12px;
-  color: #8a8092;
+  font-size: var(--text-small);
+  color: #73667e;
 }
 [aria-invalid='true'] {
   border-color: #af424c;
 }
 .field-error {
   color: #982b38;
-  font-size: 11px;
+  font-size: var(--text-small);
   margin-top: 6px;
 }
 .optional-details {
   margin-top: 21px;
 }
 .optional-details summary {
-  font-size: 11px;
+  font-size: var(--text-small);
   color: #64546f;
   min-height: 44px;
   padding-block: 10px;
@@ -145,12 +145,12 @@ textarea::placeholder {
 }
 .form-privacy-intro {
   color: #62576e;
-  font-size: 13px;
+  font-size: var(--text-small);
   margin-top: 17px;
 }
 .form-privacy {
   margin-block: 4px 19px;
-  font-size: 13px;
+  font-size: var(--text-small);
   color: #554163;
 }
 .form-privacy summary {
@@ -180,7 +180,7 @@ textarea::placeholder {
   border: 1px solid #a2c0b3;
   color: #255d47;
   background: #edf5ef;
-  font-size: 12px;
+  font-size: var(--text-small);
   border-radius: 5px;
   margin-bottom: 17px;
 }
@@ -219,9 +219,6 @@ textarea::placeholder {
   }
   .form-card {
     padding: 25px;
-  }
-  .contact-email {
-    font-size: 17px;
   }
 }
 @media (max-width: 420px) {

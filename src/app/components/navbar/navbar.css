@@ -46,7 +46,7 @@
 .nav-links > a:not(.button) {
   color: var(--ink);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--text-small);
   font-weight: 600;
   padding-block: 12px;
 }
@@ -148,4 +148,19 @@
 }
 .brand:is(:hover, :focus-visible) .brand-name::after {
   transform: translateY(1px) scaleX(1.07);
+}
+@media (max-width: 380px) {
+  .nav-inner {
+    flex-wrap: wrap;
+    row-gap: 12px;
+    padding-block: 12px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .menu-toggle {
+    flex-shrink: 0;
+    gap: 8px;
+    padding-inline: 12px;
+  }
 }

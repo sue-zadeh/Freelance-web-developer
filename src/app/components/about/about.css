@@ -43,7 +43,7 @@
 }
 .portrait-caption span {
   display: block;
-  font-size: 10px;
+  font-size: var(--text-small);
 }
 .portrait-caption strong {
   font-size: 18px;
@@ -55,7 +55,7 @@
 .about-copy > p:not(.eyebrow) {
   color: #c4bdce;
   margin-top: 24px;
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 1.9;
 }
 .about-points {
@@ -63,7 +63,7 @@
   padding: 0;
   margin: 27px 0;
   color: #e2d9ec;
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 .about-points li {
   margin-block: 10px;
@@ -74,7 +74,7 @@
   color: #b7d5c4;
 }
 .about-copy .button {
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 .team-invitation {
   margin-top: 30px;
@@ -92,13 +92,13 @@
 }
 .team-invitation > p:not(.eyebrow) {
   color: #ddd3e8;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.8;
   margin-top: 13px;
 }
 .team-invitation .text-link {
   color: #e2c9ff;
-  font-size: 15px;
+  font-size: var(--text-small);
   margin-top: 12px;
 }
 @media (max-width: 900px) {
@@ -113,9 +113,6 @@
   }
   .portrait-wrap {
     max-width: 360px;
-  }
-  .about-copy > p:not(.eyebrow) {
-    font-size: 15px;
   }
 }
 

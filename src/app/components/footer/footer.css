@@ -2,7 +2,7 @@
   background: #171724;
   color: #b8afc4;
   padding-top: 57px;
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 .footer-top {
   display: grid;
@@ -21,7 +21,7 @@
 .footer-brand span {
   display: block;
   color: #aba0bb;
-  font-size: 11px;
+  font-size: var(--text-small);
   margin-top: 11px;
 }
 .footer-contact,
@@ -45,7 +45,7 @@ a:hover {
   flex-wrap: wrap;
   gap: 13px;
   padding-block: 21px;
-  font-size: 10px;
+  font-size: var(--text-small);
 }
 @media (max-width: 700px) {
   .footer-top {
@@ -56,8 +56,5 @@ a:hover {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 12px 23px;
-  }
-  .footer-bottom {
-    font-size: 10px;
   }
 }
