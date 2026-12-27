@@ -37,14 +37,14 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
     categories: ['Organisations & communities', 'Admin dashboards'],
     image: '/images/lionandsun.webp',
     description:
-      'A bilingual community website with English and Persian layouts, news, events, galleries, a donation page, and forms that send enquiries to the organisation.',
+      'A launched bilingual community website with English and Persian layouts, news, events, galleries, a donation page, and forms that send enquiries to the organisation.',
     built:
       'React and TypeScript frontend, right-to-left language support, ASP.NET Core API, SQL Server, contact and membership forms with email notifications, a donation page, and a private owner area for content and media management.',
     value:
-      'Helps people join, enquire, and support the organisation, while giving the owner tools to keep the website up to date. The public link is a frontend preview; live donation payments are not enabled in this preview.',
+      'Helps people join, enquire, and support the organisation, while giving the owner tools to keep the website up to date.',
     tags: ['English / فارسی', 'Donations & forms', 'Owner management'],
-    liveUrl: 'https://lionandsun.up.railway.app/en',
-    inProgress: true,
+    liveUrl: 'https://lionandsunsociety.org.nz/',
+    featured: true,
   },
   {
     title: 'ShowerPower',

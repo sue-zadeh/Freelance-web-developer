@@ -86,7 +86,12 @@ check(
     );
     assert.equal(showcase.querySelector('.preview-link').getAttribute('href'), '#projects');
     assert.ok(document.getElementById('projects'));
-    assert.ok(showcase.querySelector('.showcase-caption').textContent.includes('In progress'));
+    assert.ok(showcase.querySelector('.showcase-caption').textContent.includes('Launched website'));
+    assert.ok(
+      showcase
+        .querySelector('[data-position="0"]')
+        .textContent.includes('lionandsunsociety.org.nz'),
+    );
   },
 );
 check('Portfolio launch status, ordering and owner features survive prerendering', () => {
@@ -95,6 +100,13 @@ check('Portfolio launch status, ordering and owner features survive prerendering
   assert.equal(cards[0].querySelector('a').getAttribute('href'), 'https://samplvillages.org.nz/');
   assert.ok(cards[0].querySelector('.project-category').textContent.includes('Launched'));
   assert.equal(cards[8].querySelector('h3').textContent, 'Senior Healthcare');
+  assert.equal(
+    cards[1].querySelector('a').getAttribute('href'),
+    'https://lionandsunsociety.org.nz/',
+  );
+  assert.ok(cards[1].querySelector('.project-category').textContent.includes('Launched'));
+  assert.ok(!cards[1].textContent.includes('frontend preview'));
+  assert.ok(!html.includes('lionandsun.up.railway.app'));
   assert.ok(cards[1].textContent.includes('email notifications'));
   assert.ok(cards[1].textContent.includes('private owner area'));
   assert.ok(cards[1].textContent.includes('donation page'));

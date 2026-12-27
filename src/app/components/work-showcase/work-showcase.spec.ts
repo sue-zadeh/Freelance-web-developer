@@ -51,6 +51,10 @@ describe('Clickable project previews', () => {
       '/images/lionandsun.webp',
     );
     expect(root.querySelectorAll('.browser-card')).toHaveLength(5);
+    expect(root.querySelector('.showcase-caption')?.textContent).toContain('Launched website');
+    expect(root.querySelector('[data-position="0"]')?.textContent).toContain(
+      'lionandsunsociety.org.nz',
+    );
     expect(root.querySelectorAll('.browser-card[aria-hidden="true"]')).toHaveLength(4);
     expect(root.querySelector('.preview-link')?.getAttribute('href')).toBe('#projects');
     expect(deck.tagName).toBe('BUTTON');

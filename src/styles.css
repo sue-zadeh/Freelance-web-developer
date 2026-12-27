@@ -1,5 +1,13 @@
 @import 'aos/dist/aos.css';
 
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/cairo-600.woff') format('woff');
+}
+
 :root {
   --paper: #292237;
   --ink: #252638;

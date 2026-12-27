@@ -22,12 +22,12 @@ export class WorkShowcaseComponent {
     {
       id: 'lion-and-sun',
       title: 'Lion & Sun Society',
-      address: 'lionandsun.up.railway.app',
+      address: 'lionandsunsociety.org.nz',
       image: '/images/lionandsun.webp',
       alt: 'Artwork from the Lion & Sun Society community website',
       width: 498,
       height: 332,
-      status: 'In progress',
+      status: 'Launched website',
       summary: 'Bilingual content, a donation page and a private owner area.',
     },
     {
