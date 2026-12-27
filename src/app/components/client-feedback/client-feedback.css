@@ -11,9 +11,6 @@
 }
 .feedback-section .eyebrow {
   color: #d5b4f0;
-  font-size: clamp(1.125rem, 1.5vw, 1.25rem);
-  line-height: 1.5;
-  letter-spacing: 0.1em;
 }
 .feedback-grid {
   display: grid;

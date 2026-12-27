@@ -14,8 +14,6 @@
 }
 .hero-copy .eyebrow {
   color: #c8bce0;
-  font-size: 10px;
-  letter-spacing: 0.1em;
   display: flex;
   gap: 9px;
   align-items: center;
@@ -250,9 +248,6 @@ h1 em {
   }
   .hero-description {
     font-size: 18px;
-  }
-  .hero-copy .eyebrow {
-    font-size: 9px;
   }
   .hero-bottom > span {
     font-size: 10px;
