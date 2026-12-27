@@ -138,10 +138,10 @@ check('FormPilot prices, previews and both stores are present without JavaScript
   assert.equal(sections.indexOf('client-feedback'), sections.indexOf('projects') + 1);
   assert.equal(sections.indexOf('formpilot'), sections.indexOf('client-feedback') + 1);
 });
-check('Approved client feedback is readable with attribution and without LinkedIn', () => {
+check('All approved client quotes are readable without LinkedIn or private contact details', () => {
   const section = document.getElementById('client-feedback');
   assert.equal(section.getAttribute('aria-labelledby'), 'feedback-title');
-  assert.equal(section.querySelectorAll('blockquote').length, 1);
+  assert.equal(section.querySelectorAll('blockquote').length, 3);
   assert.match(
     section.querySelector('blockquote').textContent,
     /Sue did an amazing job creating our Shower Power website\./,
@@ -151,7 +151,12 @@ check('Approved client feedback is readable with attribution and without LinkedI
   assert.ok(document.querySelector('#main-navigation a[href="/#client-feedback"]'));
   assert.ok(document.querySelector('#projects a[href="/#client-feedback"]'));
   assert.equal(document.querySelectorAll('a[href*="linkedin.com"]').length, 0);
-  assert.doesNotMatch(section.textContent, /Dave Sharp|Graeme Norton/);
+  assert.match(section.textContent, /Dave Sharp/);
+  assert.match(section.textContent, /Special Projects Manager, CVNZ/);
+  assert.match(section.textContent, /Graeme Norton/);
+  assert.match(section.textContent, /Email feedback · June 2026/);
+  assert.doesNotMatch(section.textContent, /\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/i);
+  assert.equal(section.querySelectorAll('a[href^="mailto:"], img, iframe').length, 0);
 });
 check('Structured data is valid and does not invent ratings', () => {
   const data = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);

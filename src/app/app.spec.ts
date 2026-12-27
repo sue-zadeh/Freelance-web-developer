@@ -71,11 +71,12 @@ describe('One-page studio experience', () => {
     expect(page.querySelector('a[href="/#client-feedback"]')).toBeTruthy();
     expect(page.querySelectorAll('[data-bs-toggle]')).toHaveLength(0);
   });
-  it('shows the approved client quotation with attribution and no LinkedIn link', () => {
+  it('shows all approved client quotations without LinkedIn or client email addresses', () => {
     const fixture = TestBed.createComponent(ClientFeedbackComponent);
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
     const quotation = page.querySelector('blockquote');
+    expect(page.querySelectorAll('blockquote')).toHaveLength(3);
     expect(quotation?.textContent).toContain(
       'Sue did an amazing job creating our Shower Power website.',
     );
@@ -84,8 +85,14 @@ describe('One-page studio experience', () => {
     expect(page.querySelector('figcaption')?.textContent).toContain('Kate & Karol');
     expect(page.querySelector('a[href="/#contact"]')).toBeTruthy();
     expect(page.querySelector('a[href*="linkedin.com"]')).toBeNull();
-    expect(page.textContent).not.toContain('Dave Sharp');
-    expect(page.textContent).not.toContain('Graeme Norton');
+    expect(page.textContent).toContain('Dave Sharp');
+    expect(page.textContent).toContain('Special Projects Manager, CVNZ');
+    expect(page.textContent).toContain('very happily endorse her work and coding skills');
+    expect(page.textContent).toContain('Graeme Norton');
+    expect(page.textContent).toContain("At yesterday's board meeting I presented the Website");
+    expect(page.textContent).toContain('Email feedback · June 2026');
+    expect(page.textContent).not.toMatch(/\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/i);
+    expect(page.querySelectorAll('a[href^="mailto:"], img, iframe')).toHaveLength(0);
   });
   it('shows all FormPilot designs, their USD prices and both secure store destinations', () => {
     const fixture = TestBed.createComponent(FormPilotComponent);
