@@ -138,6 +138,21 @@ check('FormPilot prices, previews and both stores are present without JavaScript
   assert.equal(sections.indexOf('client-feedback'), sections.indexOf('projects') + 1);
   assert.equal(sections.indexOf('formpilot'), sections.indexOf('client-feedback') + 1);
 });
+check('Approved client feedback is readable with attribution and without LinkedIn', () => {
+  const section = document.getElementById('client-feedback');
+  assert.equal(section.getAttribute('aria-labelledby'), 'feedback-title');
+  assert.equal(section.querySelectorAll('blockquote').length, 1);
+  assert.match(
+    section.querySelector('blockquote').textContent,
+    /Sue did an amazing job creating our Shower Power website\./,
+  );
+  assert.match(section.querySelector('figcaption').textContent, /Kate & Karol/);
+  assert.ok(section.querySelector('a[href="/#contact"]'));
+  assert.ok(document.querySelector('#main-navigation a[href="/#client-feedback"]'));
+  assert.ok(document.querySelector('#projects a[href="/#client-feedback"]'));
+  assert.equal(document.querySelectorAll('a[href*="linkedin.com"]').length, 0);
+  assert.doesNotMatch(section.textContent, /Dave Sharp|Graeme Norton/);
+});
 check('Structured data is valid and does not invent ratings', () => {
   const data = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
   assert.equal(data['@graph'][0].name, 'Sue Web Studio');

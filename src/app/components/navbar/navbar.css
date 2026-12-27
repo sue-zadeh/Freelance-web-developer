@@ -70,7 +70,7 @@
 .menu-toggle {
   display: none;
 }
-@media (max-width: 1050px) {
+@media (max-width: 1150px) {
   .nav-inner {
     min-height: 76px;
     position: relative;

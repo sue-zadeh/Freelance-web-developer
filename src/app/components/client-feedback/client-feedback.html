@@ -1,17 +1,35 @@
 <section id="client-feedback" class="section feedback-section" aria-labelledby="feedback-title">
-  <div class="shell feedback-layout" appReveal>
-    <div>
-      <p class="eyebrow">Working together</p>
-      <h2 id="feedback-title">Client feedback.</h2>
-      <p>Read my recommendations on LinkedIn.</p>
+  <div class="shell">
+    <div class="section-heading centered" appReveal>
+      <div>
+        <p class="eyebrow">Client feedback</p>
+        <h2 id="feedback-title">In my clients’ own words.</h2>
+      </div>
+      <p>The people behind the projects, talking about working together.</p>
     </div>
-    <a
-      class="button light"
-      href="https://nz.linkedin.com/in/sue-zadeh"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      View LinkedIn recommendations<span class="sr-only"> (opens a new tab)</span>
-    </a>
+    <div class="feedback-grid" [class.multiple]="feedback.length > 1">
+      @for (item of feedback; track item.author) {
+        <figure class="feedback-card shine-card" appReveal [revealDelay]="$index * 65">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <p class="feedback-project">{{ item.project }}</p>
+          <blockquote>
+            <p>{{ item.quote }}</p>
+          </blockquote>
+          <figcaption>
+            <span class="client-initials" aria-hidden="true">{{ item.initials }}</span>
+            <span
+              ><strong>{{ item.author }}</strong
+              ><span>{{ item.project }}</span></span
+            >
+          </figcaption>
+        </figure>
+      }
+    </div>
+    <div class="feedback-next" appReveal>
+      <p>Have something you’d like to build?</p>
+      <a class="button light" href="/#contact"
+        >Let’s talk about your project <span aria-hidden="true">↗</span></a
+      >
+    </div>
   </div>
 </section>

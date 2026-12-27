@@ -38,6 +38,13 @@
         >Projects</a
       >
       <a
+        href="/#client-feedback"
+        [class.active]="activeSection() === 'client-feedback'"
+        [attr.aria-current]="activeSection() === 'client-feedback' ? 'location' : null"
+        (click)="closeNavbar('client-feedback')"
+        >Feedback</a
+      >
+      <a
         href="/#formpilot"
         [class.active]="activeSection() === 'formpilot'"
         [attr.aria-current]="activeSection() === 'formpilot' ? 'location' : null"

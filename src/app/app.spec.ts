@@ -5,6 +5,7 @@ import { NavbarComponent } from './components/navbar/navbar';
 import { ProjectsComponent } from './components/projects/projects';
 import { ShowroomComponent } from './components/showroom/showroom';
 import { FormPilotComponent } from './components/formpilot/formpilot';
+import { ClientFeedbackComponent } from './components/client-feedback/client-feedback';
 
 describe('One-page studio experience', () => {
   it('renders every main section and exactly one main heading without JavaScript animation gates', async () => {
@@ -67,7 +68,24 @@ describe('One-page studio experience', () => {
     expect(page.querySelector('a[href="/#projects"]')).toBeTruthy();
     expect(page.querySelector('a[href="/#contact"]')).toBeTruthy();
     expect(page.querySelector('a[href="/#formpilot"]')).toBeTruthy();
+    expect(page.querySelector('a[href="/#client-feedback"]')).toBeTruthy();
     expect(page.querySelectorAll('[data-bs-toggle]')).toHaveLength(0);
+  });
+  it('shows the approved client quotation with attribution and no LinkedIn link', () => {
+    const fixture = TestBed.createComponent(ClientFeedbackComponent);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const quotation = page.querySelector('blockquote');
+    expect(quotation?.textContent).toContain(
+      'Sue did an amazing job creating our Shower Power website.',
+    );
+    expect(quotation?.textContent).toContain('a great communicator throughout the whole process.');
+    expect(quotation?.textContent).toContain('highly recommend Sue.');
+    expect(page.querySelector('figcaption')?.textContent).toContain('Kate & Karol');
+    expect(page.querySelector('a[href="/#contact"]')).toBeTruthy();
+    expect(page.querySelector('a[href*="linkedin.com"]')).toBeNull();
+    expect(page.textContent).not.toContain('Dave Sharp');
+    expect(page.textContent).not.toContain('Graeme Norton');
   });
   it('shows all FormPilot designs, their USD prices and both secure store destinations', () => {
     const fixture = TestBed.createComponent(FormPilotComponent);

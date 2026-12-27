@@ -6,6 +6,20 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.feedback-intro {
+  text-align: center;
+  margin: -8px 0 30px;
+}
+.feedback-intro a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  min-height: 44px;
+  color: #dfc8f4;
+  font-size: 14px;
+  font-weight: 650;
+}
 .filter-row button {
   border: 1px solid #8d79a6;
   border-radius: 25px;
