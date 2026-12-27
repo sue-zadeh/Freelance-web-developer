@@ -1,4 +1,5 @@
 .hero-section {
+  overflow-x: clip;
   background: radial-gradient(ellipse at 85% 20%, #38304d, transparent 60%), var(--night);
   color: #f9f6ff;
   padding-top: 82px;
