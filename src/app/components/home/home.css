@@ -129,7 +129,7 @@ h1 em {
 }
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 .service-card {
@@ -140,12 +140,16 @@ h1 em {
   background: #fbf8fe;
   color: var(--ink);
   padding: 28px;
+  scroll-margin-top: 110px;
 }
 .service-card:nth-child(2) {
   background: #f1eaf7;
 }
 .service-card:nth-child(3) {
   background: #e8e0ef;
+}
+.service-card:nth-child(4) {
+  background: #f1eaf7;
 }
 .service-top {
   display: flex;

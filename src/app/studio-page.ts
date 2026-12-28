@@ -101,6 +101,11 @@ export class StudioPageComponent {
         'Yes. I build web apps, admin dashboards, member areas, and tools that connect to your existing systems. We can start with the most useful features and add more later.',
     },
     {
+      title: 'Can you add an AI assistant to my website?',
+      answer:
+        'Yes. I can build a website assistant that uses content you approve to answer common questions and guide visitors to your services, products, or enquiry form. We agree on what it can answer, how it hands over to a person, and any ongoing provider costs before work starts. It can make mistakes, so it should direct visitors to you when an answer needs checking.',
+    },
+    {
       title: 'Do you create interactive or 3D websites?',
       answer:
         'I can build interactive web experiences, including 3D-style scenes and animation for product, venue, or company presentations. The restaurant and sandwich concepts above are small browser demos. A detailed model, photography, or a full virtual tour would need its own agreed scope.',

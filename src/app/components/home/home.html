@@ -11,8 +11,8 @@
         Websites that help customers find you.<br />Web apps that make your work easier.
       </p>
       <p class="hero-intro" appReveal [revealDelay]="150" data-aos-duration="1100">
-        I’m Sue. I design and build practical websites, business apps, and interactive experiences
-        for people with ideas and businesses to grow.
+        I’m Sue. I build practical websites, business apps, AI website assistants, and interactive
+        experiences for people with ideas and businesses to grow.
       </p>
       <div class="hero-actions" appReveal [revealDelay]="200" data-aos-duration="1100">
         <a class="button light" href="#contact"
@@ -62,7 +62,12 @@
     </div>
     <div class="service-grid">
       @for (service of services; track service.number) {
-        <article class="service-card shine-card" appReveal [revealDelay]="$index * 65">
+        <article
+          class="service-card shine-card"
+          [id]="service.id"
+          appReveal
+          [revealDelay]="$index * 65"
+        >
           <div class="service-top">
             <span>{{ service.number }}</span
             ><span aria-hidden="true"

@@ -95,10 +95,16 @@ describe('HTTP enquiry flow and security', () => {
     );
     expect(dependencies.markNotification).toHaveBeenCalledWith('42', 'notified');
   });
-  it('accepts all newly offered service types', async () => {
-    const response = await post({ ...valid, projectType: 'Interactive / 3D Experience' });
-    expect(response.status).toBe(201);
-  });
+  it.each(['Interactive / 3D Experience', 'AI Website Assistant'])(
+    'saves and notifies an enquiry for %s',
+    async (projectType) => {
+      const enquiry = { ...valid, projectType };
+      const response = await post(enquiry);
+      expect(response.status).toBe(201);
+      expect(dependencies.saveContact).toHaveBeenCalledWith(enquiry);
+      expect(dependencies.sendNotification).toHaveBeenCalledWith(enquiry, '42');
+    },
+  );
   it('preserves a lead and reports pending status if the email provider fails', async () => {
     vi.mocked(dependencies.sendNotification).mockRejectedValue(
       new Error('private-provider-secret'),

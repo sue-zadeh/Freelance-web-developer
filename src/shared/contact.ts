@@ -2,6 +2,7 @@ export const CONTACT_EMAIL = 'suezadeh@suewebstudio.com';
 export const PROJECT_TYPES = [
   'Business Website',
   'Custom Web App',
+  'AI Website Assistant',
   'Admin Dashboard',
   'Interactive / 3D Experience',
   'API / Backend Integration',

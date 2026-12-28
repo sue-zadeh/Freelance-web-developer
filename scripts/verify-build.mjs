@@ -176,6 +176,26 @@ check('Structured data is valid and does not invent ratings', () => {
   assert.equal(data['@graph'][0].email, 'suezadeh@suewebstudio.com');
   assert.ok(!JSON.stringify(data).includes('aggregateRating'));
 });
+check(
+  'AI assistant enquiries have a visible service, form option and matching search metadata',
+  () => {
+    const service = document.getElementById('ai-assistants');
+    assert.match(service.textContent, /content you approve/);
+    assert.ok(service.querySelector('a[href="#contact"]'));
+    assert.ok(document.querySelector('#projectType option[value="AI Website Assistant"]'));
+    const data = JSON.parse(
+      document.querySelector('script[type="application/ld+json"]').textContent,
+    );
+    const offers = data['@graph'][0].hasOfferCatalog.itemListElement;
+    assert.ok(
+      offers.some(
+        ({ itemOffered }) =>
+          itemOffered.name === 'AI website assistants' &&
+          itemOffered.url === 'https://suewebstudio.com/#ai-assistants',
+      ),
+    );
+  },
+);
 check('Social sharing image and site verification file exist', () => {
   assert.ok(existsSync(join(browserDirectory, 'social-card.jpg')));
   assert.ok(existsSync(join(browserDirectory, 'google78581829b989c995.html')));
