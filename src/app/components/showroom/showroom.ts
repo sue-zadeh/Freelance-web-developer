@@ -1,11 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RevealDirective } from '../../shared/reveal';
 import { OrbitControlComponent, OrbitView } from '../orbit-control/orbit-control';
-import { SandwichComponent } from '../sandwich/sandwich';
+import { FoodStoryComponent } from '../food-story/food-story';
 
 @Component({
   selector: 'app-showroom',
-  imports: [RevealDirective, OrbitControlComponent, SandwichComponent],
+  imports: [RevealDirective, OrbitControlComponent, FoodStoryComponent],
   templateUrl: './showroom.html',
   styleUrl: './showroom.css',
 })

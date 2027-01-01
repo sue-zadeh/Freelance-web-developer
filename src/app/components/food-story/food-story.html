@@ -1,0 +1,146 @@
+<div class="food-panel" [class.still-view]="reducedMotion()">
+  <div class="food-topline">
+    <span>FOOD STORY / 02</span><span class="food-badge">Concept demo</span>
+  </div>
+  <div #foodTrack class="food-track">
+    <div
+      #foodScene
+      class="food-scene"
+      [attr.data-stage]="stage()"
+      role="img"
+      aria-label="A scroll-controlled food story: a fresh chicken drumstick turns golden and crispy, then five pieces swoop into a cast iron pot."
+    >
+      <div class="food-light" [style.opacity]="0.45 + coating() * 0.55" aria-hidden="true"></div>
+      <div class="food-artboard" aria-hidden="true">
+        <div
+          class="food-sprite spice-cloud"
+          [style.opacity]="0.25 + crumbs() * 0.65"
+          [style.transform]="'rotate(-20deg) scale(' + (0.85 + crumbs() * 0.3) + ')'"
+        >
+          <img
+            class="crumb-sheet"
+            src="/images/chicken-story.webp"
+            alt="Golden crumbs and seasoning"
+            width="1312"
+            height="1199"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="pot-shadow" [style.opacity]="pot()"></div>
+        <div
+          class="food-sprite cooking-pot"
+          [style.opacity]="pot()"
+          [style.transform]="'translateY(' + (1 - pot()) * 90 + 'px)'"
+        >
+          <img
+            class="pot-sheet"
+            src="/images/chicken-story.webp"
+            alt="Black cast iron cooking pot"
+            width="1312"
+            height="1199"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        @for (piece of positionedPieces(); track piece.index) {
+          <div
+            class="chicken-piece"
+            [class.is-placed]="piece.placed"
+            [class.hero-piece]="piece.hero"
+            [style.transform]="piece.transform"
+            [style.opacity]="piece.opacity"
+          >
+            @if (piece.hero) {
+              <div class="food-sprite raw-chicken" [style.opacity]="1 - coating()">
+                <img
+                  src="/images/chicken-story.webp"
+                  alt="Fresh chicken drumstick"
+                  width="1312"
+                  height="1199"
+                  loading="eager"
+                  fetchpriority="low"
+                  decoding="async"
+                />
+              </div>
+            }
+            <div class="food-sprite crispy-chicken" [style.opacity]="piece.hero ? coating() : 1">
+              <img
+                class="fried-sheet"
+                src="/images/chicken-story.webp"
+                alt="Crispy golden chicken drumstick"
+                width="1312"
+                height="1199"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+        }
+        <div
+          class="food-sprite cooking-pot pot-front"
+          [style.opacity]="pot()"
+          [style.transform]="'translateY(' + (1 - pot()) * 90 + 'px)'"
+        >
+          <img
+            class="pot-sheet"
+            src="/images/chicken-story.webp"
+            alt="Front rim of the cooking pot"
+            width="1312"
+            height="1199"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </div>
+      <div class="food-scene-caption" aria-hidden="true">
+        @switch (stage()) {
+          @case ('fresh') {
+            <span>01 / THE FIRST LOOK</span><strong>A little curiosity.</strong>
+          }
+          @case ('crisping') {
+            <span>02 / THE GOLDEN MOMENT</span><strong>Watch it turn golden.</strong>
+          }
+          @case ('gathering') {
+            <span>03 / BRING IT TOGETHER</span><strong>Here comes the good part.</strong>
+          }
+          @case ('served') {
+            <span>04 / READY TO SERVE</span><strong>Made to make you stop.</strong>
+          }
+        }
+      </div>
+      <div class="food-story-progress" aria-hidden="true">
+        <span [style.transform]="'scaleX(' + progress() + ')'"></span>
+      </div>
+    </div>
+  </div>
+  <div class="food-caption">
+    <span class="food-kicker">A little scroll. A lot of flavour.</span>
+    <h3>From first look to first bite.</h3>
+    <p>A food story that moves with you.</p>
+  </div>
+  <p class="food-scroll-help">
+    @if (reducedMotion()) {
+      A still view, to match your motion preferences.
+    } @else {
+      <span aria-hidden="true">↓</span> Scroll to follow the story.<br />Scroll back to watch it
+      unfold again.
+    }
+  </p>
+  <p id="food-story-state" class="food-state">
+    @switch (stage()) {
+      @case ('fresh') {
+        A fresh start. Scroll for the golden moment.
+      }
+      @case ('crisping') {
+        From fresh to golden and crispy.
+      }
+      @case ('gathering') {
+        Five crispy pieces, coming together.
+      }
+      @case ('served') {
+        Ready to serve. Five golden pieces in the pot.
+      }
+    }
+  </p>
+</div>

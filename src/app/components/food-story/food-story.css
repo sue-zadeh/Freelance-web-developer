@@ -1,0 +1,222 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.food-panel {
+  --food-scene-height: clamp(400px, calc(100svh - 160px), 560px);
+  container: food / inline-size;
+  border: 1px solid #b0926355;
+  border-radius: 14px;
+  overflow: clip;
+  color: #f2e4d4;
+  background: radial-gradient(ellipse at 50% 20%, #4b3224, transparent 60%), #211c23;
+}
+.food-topline {
+  padding: 21px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #e1cbb2;
+  font-size: var(--text-small);
+  letter-spacing: 0.07em;
+}
+.food-badge {
+  border: 1px solid #bca08666;
+  border-radius: 20px;
+  padding: 3px 9px;
+  letter-spacing: 0;
+}
+.food-track {
+  height: calc(var(--food-scene-height) + clamp(280px, 48svh, 420px));
+  position: relative;
+}
+.food-scene {
+  height: var(--food-scene-height);
+  position: sticky;
+  top: 104px;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 45%, #57361d55, transparent 70%);
+}
+.food-artboard {
+  --food-scale: 1;
+  position: absolute;
+  width: 420px;
+  height: 500px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(min(var(--food-scale), var(--food-height-scale, 1)));
+}
+.food-light {
+  position: absolute;
+  inset: 14% 3% 8%;
+  background: radial-gradient(ellipse, #d893312b, transparent 68%);
+  pointer-events: none;
+}
+.food-sprite {
+  position: absolute;
+  aspect-ratio: 656 / 599.5;
+  overflow: hidden;
+}
+.food-sprite img {
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  max-width: none;
+  pointer-events: none;
+}
+.fried-sheet {
+  left: -100%;
+}
+.pot-sheet {
+  top: -100%;
+}
+.crumb-sheet {
+  left: -100%;
+  top: -100%;
+}
+.spice-cloud {
+  width: 350px;
+  left: 35px;
+  top: 55px;
+  filter: drop-shadow(0 4px 8px #6e3b1622);
+}
+.pot-shadow {
+  position: absolute;
+  left: 60px;
+  bottom: 8px;
+  width: 300px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #0009, transparent 70%);
+}
+.cooking-pot {
+  width: 360px;
+  left: 30px;
+  top: 190px;
+  filter: drop-shadow(0 12px 12px #0005);
+}
+.chicken-piece {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 154px;
+  height: 141px;
+  margin: -70px 0 0 -77px;
+  filter: drop-shadow(0 9px 7px #160d0c55);
+}
+.chicken-piece .food-sprite {
+  width: 100%;
+  inset: 0;
+}
+.pot-front {
+  clip-path: polygon(
+    0% 41%,
+    14% 44%,
+    27% 48%,
+    50% 51%,
+    73% 48%,
+    86% 44%,
+    100% 41%,
+    100% 100%,
+    0% 100%
+  );
+  filter: none;
+}
+.food-scene-caption {
+  position: absolute;
+  inset: 18px 20px auto;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  pointer-events: none;
+}
+.food-scene-caption span {
+  color: #e2bd88;
+  font-size: var(--text-small);
+  letter-spacing: 0.07em;
+}
+.food-scene-caption strong {
+  font-size: 23px;
+  font-weight: 600;
+}
+.food-story-progress {
+  position: absolute;
+  height: 3px;
+  bottom: 10px;
+  left: 28px;
+  right: 28px;
+  border-radius: 10px;
+  background: #e1cbb22b;
+  overflow: hidden;
+}
+.food-story-progress span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #bd9254, #ffe0a4);
+}
+.food-caption {
+  text-align: center;
+  padding: 18px 20px 12px;
+}
+.food-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--text-small);
+}
+.food-caption h3 {
+  margin-block: 9px;
+  font-size: 24px;
+}
+.food-caption p {
+  font-size: var(--text-body);
+}
+.food-scroll-help {
+  font-size: var(--text-small);
+  line-height: 1.7;
+  padding: 8px 20px;
+  text-align: center;
+  color: #f1ddc6;
+}
+.food-scroll-help > span {
+  margin-right: 7px;
+}
+.food-state {
+  font-size: var(--text-small);
+  text-align: center;
+  margin: 8px 18px 20px;
+  color: #d6bd9f;
+}
+.still-view .food-track {
+  height: var(--food-scene-height);
+}
+.still-view .food-scene {
+  position: relative;
+  top: 0;
+}
+@container food (max-width: 420px) {
+  .food-artboard {
+    --food-scale: 0.9;
+  }
+}
+@container food (max-width: 360px) {
+  .food-artboard {
+    --food-scale: 0.8;
+  }
+}
+@container food (max-width: 310px) {
+  .food-artboard {
+    --food-scale: 0.7;
+  }
+}
+@media (max-height: 650px) {
+  .food-artboard {
+    --food-height-scale: 0.77;
+  }
+  .food-scene {
+    top: 88px;
+  }
+}

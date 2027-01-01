@@ -13,6 +13,10 @@
 }
 .demo-copy {
   grid-area: copy;
+  align-self: start;
+  position: sticky;
+  top: 128px;
+  margin-top: 130px;
   text-align: center;
   padding-inline: 3px;
 }
@@ -38,7 +42,7 @@
   container: room / inline-size;
   --orbit-ink: #d4dfd7;
   grid-area: room;
-  align-self: stretch;
+  align-self: start;
   background: radial-gradient(ellipse at 45% 15%, #3d4940, transparent 70%), #22292a;
   border-radius: 14px;
   border: 1px solid #96ac8c44;
@@ -325,9 +329,9 @@
     0 0 0 3px #9a825b,
     0 0 28px #e9b76044;
 }
-app-sandwich {
+app-food-story {
   grid-area: food;
-  align-self: stretch;
+  align-self: start;
   min-width: 0;
 }
 @container room (max-width: 400px) {
@@ -352,6 +356,8 @@ app-sandwich {
     gap: 32px;
   }
   .demo-copy {
+    position: static;
+    margin-top: 0;
     max-width: 620px;
     margin-inline: auto;
     padding-bottom: 10px;
@@ -366,7 +372,7 @@ app-sandwich {
     grid-template-areas: 'copy' 'room' 'food';
   }
   .demo-panel,
-  app-sandwich {
+  app-food-story {
     max-width: 640px;
     width: 100%;
     margin-inline: auto;

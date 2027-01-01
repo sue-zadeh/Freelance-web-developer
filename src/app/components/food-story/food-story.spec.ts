@@ -1,14 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SandwichComponent, sandwichScrollProgress } from './sandwich';
+import { FoodStoryComponent, foodStoryScrollProgress } from './food-story';
 
-describe('Scroll-driven sandwich', () => {
-  let fixture: ComponentFixture<SandwichComponent>;
+describe('Scroll-driven chicken story', () => {
+  let fixture: ComponentFixture<FoodStoryComponent>;
   let top: number;
   let frameId: number;
   let frames: Map<number, FrameRequestCallback>;
   let intersection: IntersectionObserverCallback;
   let motionChange: () => void;
   let scene: HTMLElement;
+  let track: HTMLElement;
   let documentHidden: boolean;
   const disconnect = vi.fn();
   const media = {
@@ -58,13 +59,15 @@ describe('Scroll-driven sandwich', () => {
         }
       },
     );
-    fixture = TestBed.createComponent(SandwichComponent);
+    fixture = TestBed.createComponent(FoodStoryComponent);
     fixture.detectChanges();
     scene = fixture.nativeElement.querySelector('.food-scene');
-    vi.spyOn(scene, 'getBoundingClientRect').mockImplementation(() => ({
+    track = fixture.nativeElement.querySelector('.food-track');
+    vi.spyOn(scene, 'getBoundingClientRect').mockReturnValue({ height: 560 } as DOMRect);
+    vi.spyOn(track, 'getBoundingClientRect').mockImplementation(() => ({
       top,
-      height: 560,
-      bottom: top + 560,
+      height: 960,
+      bottom: top + 960,
       left: 0,
       right: 340,
       width: 340,
@@ -82,60 +85,72 @@ describe('Scroll-driven sandwich', () => {
   });
 
   it.each([
-    [1100, 560, 1000, 0],
-    [440, 560, 1000, 0],
-    [220, 560, 1000, 0],
-    [172, 560, 1000, 0],
-    [32, 560, 1000, 0.5],
-    [-108, 560, 1000, 1],
-    [10, 0, 1000, 0],
-    [10, 560, 0, 0],
-    [Number.NaN, 560, 1000, 0],
-    [142, 560, 844, 0],
-    [120, 560, 800, 0],
-    [84, 400, 568, 0],
-    [-49.2, 400, 568, 0.5],
-    [-134.4, 400, 568, 1],
-  ])('maps scene top %s to bounded progress', (sceneTop, height, viewport, expected) => {
-    expect(sandwichScrollProgress(sceneTop, height, viewport)).toBeCloseTo(expected);
-  });
+    [1100, 960, 560, 1000, 0],
+    [440, 960, 560, 1000, 0],
+    [220, 960, 560, 1000, 0],
+    [172, 960, 560, 1000, 0],
+    [-28, 960, 560, 1000, 0.5],
+    [-228, 960, 560, 1000, 1],
+    [10, 0, 560, 1000, 0],
+    [10, 560, 560, 1000, 0],
+    [10, 960, 0, 1000, 0],
+    [10, 960, 560, 0, 0],
+    [Number.NaN, 960, 560, 1000, 0],
+    [142, 960, 560, 844, 0],
+    [120, 960, 560, 800, 0],
+    [84, 680, 400, 568, 0],
+    [-104, 680, 400, 568, 0.5],
+    [-244, 680, 400, 568, 1],
+  ])(
+    'maps track top %s to bounded progress',
+    (storyTop, height, sceneHeight, viewport, expected) => {
+      expect(foodStoryScrollProgress(storyTop, height, sceneHeight, viewport)).toBeCloseTo(
+        expected,
+      );
+    },
+  );
 
-  it('builds in order as the visitor scrolls and reverses without a click or timer', () => {
+  it('shows fresh, crispy, gathering and served stages with reversible scroll and no click or timer', () => {
     const page = fixture.nativeElement as HTMLElement;
-    expect(scene.dataset['stage']).toBe('ingredients');
-    const separatedTop = page.querySelectorAll<HTMLElement>('.ingredient')[5].style.transform;
-    // Entering, fully visible, and centred: all six layers stay separated.
+    expect(scene.dataset['stage']).toBe('fresh');
+    const openingPose = page.querySelectorAll<HTMLElement>('.chicken-piece')[0].style.transform;
+    // Entering, fully visible, and centred: the opening drumstick stays in view.
     scrollTo(440);
-    expect(scene.dataset['stage']).toBe('ingredients');
+    expect(scene.dataset['stage']).toBe('fresh');
     scrollTo(220);
-    expect(scene.dataset['stage']).toBe('ingredients');
-    expect(page.querySelectorAll('.ingredient.is-placed')).toHaveLength(0);
-    scrollTo(32);
-    expect(scene.dataset['stage']).toBe('building');
-    expect(page.querySelectorAll('.ingredient.is-placed')).toHaveLength(0);
-    scrollTo(10);
-    expect(page.querySelector('.ingredient')?.classList.contains('is-placed')).toBe(true);
-    expect(page.querySelectorAll('.ingredient.is-placed').length).toBeLessThan(6);
+    expect(scene.dataset['stage']).toBe('fresh');
+    expect(page.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(0);
+    scrollTo(72);
+    expect(scene.dataset['stage']).toBe('crisping');
+    expect(fixture.componentInstance.coating()).toBeGreaterThan(0);
+    scrollTo(-68);
+    expect(scene.dataset['stage']).toBe('gathering');
+    expect(page.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(0);
     scrollTo(-108);
-    expect(scene.dataset['stage']).toBe('assembled');
-    expect(page.querySelectorAll('.ingredient.is-placed')).toHaveLength(6);
-    expect(page.querySelector('#sandwich-state')?.textContent).toContain('Ready to serve');
+    expect(page.querySelector('.chicken-piece')?.classList.contains('is-placed')).toBe(true);
+    expect(page.querySelectorAll('.chicken-piece.is-placed').length).toBeLessThan(5);
+    scrollTo(-228);
+    expect(scene.dataset['stage']).toBe('served');
+    expect(page.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(5);
+    expect(page.querySelector('#food-story-state')?.textContent).toContain('Ready to serve');
     scrollTo(820);
-    expect(scene.dataset['stage']).toBe('ingredients');
-    expect(page.querySelectorAll<HTMLElement>('.ingredient')[5].style.transform).toBe(separatedTop);
+    expect(scene.dataset['stage']).toBe('fresh');
+    expect(page.querySelectorAll<HTMLElement>('.chicken-piece')[0].style.transform).toBe(
+      openingPose,
+    );
     expect(page.querySelector('button, app-orbit-control')).toBeNull();
   });
 
   it('batches scroll events into one frame and recalculates on resize', () => {
-    const readBounds = vi.mocked(scene.getBoundingClientRect);
+    const readBounds = vi.mocked(track.getBoundingClientRect);
     readBounds.mockClear();
-    top = 32;
+    top = -28;
     for (let i = 0; i < 4; i++) window.dispatchEvent(new Event('scroll'));
     expect(readBounds).not.toHaveBeenCalled();
     paint();
     expect(readBounds).toHaveBeenCalledOnce();
     expect(fixture.componentInstance.progress()).toBeCloseTo(0.5);
-    top = -108;
+    top = -228;
     window.dispatchEvent(new Event('resize'));
     paint();
     expect(fixture.componentInstance.progress()).toBe(1);
@@ -146,11 +161,11 @@ describe('Scroll-driven sandwich', () => {
       intersection(
         [
           {
-            target: scene,
+            target: track,
             isIntersecting: visible,
             intersectionRatio: visible ? 1 : 0,
-            boundingClientRect: scene.getBoundingClientRect(),
-            intersectionRect: scene.getBoundingClientRect(),
+            boundingClientRect: track.getBoundingClientRect(),
+            intersectionRect: track.getBoundingClientRect(),
             rootBounds: null,
             time: 0,
           },
@@ -159,31 +174,31 @@ describe('Scroll-driven sandwich', () => {
       );
     entry(false);
     paint();
-    const readBounds = vi.mocked(scene.getBoundingClientRect);
+    const readBounds = vi.mocked(track.getBoundingClientRect);
     readBounds.mockClear();
-    scrollTo(-108);
+    scrollTo(-228);
     expect(readBounds).not.toHaveBeenCalled();
     entry(true);
     paint();
-    expect(scene.dataset['stage']).toBe('assembled');
+    expect(scene.dataset['stage']).toBe('served');
   });
 
-  it('shows a still assembled sandwich for reduced motion and follows preference changes', () => {
+  it('shows a still finished pot for reduced motion and follows preference changes', () => {
     media.matches = true;
     motionChange();
     fixture.detectChanges();
-    expect(scene.dataset['stage']).toBe('assembled');
+    expect(scene.dataset['stage']).toBe('served');
     expect(fixture.nativeElement.textContent).toContain('A still view');
     scrollTo(820);
     expect(fixture.componentInstance.progress()).toBe(1);
     media.matches = false;
     motionChange();
     paint();
-    expect(scene.dataset['stage']).toBe('ingredients');
+    expect(scene.dataset['stage']).toBe('fresh');
   });
 
   it('cancels hidden-tab work, resumes on return and releases resources on teardown', () => {
-    top = -108;
+    top = -228;
     window.dispatchEvent(new Event('scroll'));
     documentHidden = true;
     document.dispatchEvent(new Event('visibilitychange'));
@@ -193,7 +208,7 @@ describe('Scroll-driven sandwich', () => {
     documentHidden = false;
     document.dispatchEvent(new Event('visibilitychange'));
     paint();
-    expect(scene.dataset['stage']).toBe('assembled');
+    expect(scene.dataset['stage']).toBe('served');
     window.dispatchEvent(new Event('scroll'));
     fixture.destroy();
     expect(frames.size).toBe(0);

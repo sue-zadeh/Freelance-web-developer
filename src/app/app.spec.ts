@@ -4,7 +4,7 @@ import { StudioPageComponent } from './studio-page';
 import { NavbarComponent } from './components/navbar/navbar';
 import { ProjectsComponent } from './components/projects/projects';
 import { ShowroomComponent } from './components/showroom/showroom';
-import { SandwichComponent } from './components/sandwich/sandwich';
+import { FoodStoryComponent } from './components/food-story/food-story';
 import { By } from '@angular/platform-browser';
 import { FormPilotComponent } from './components/formpilot/formpilot';
 import { ClientFeedbackComponent } from './components/client-feedback/client-feedback';
@@ -289,20 +289,22 @@ describe('Interactive 3D concepts', () => {
   });
   it('keeps the scrolling food story independent of the room view', () => {
     const { fixture, page } = setup();
-    expect(page.querySelectorAll('.ingredient')).toHaveLength(6);
-    const food = page.querySelector('.sandwich-panel')!;
-    const sandwich = fixture.debugElement.query(By.directive(SandwichComponent))
-      .componentInstance as SandwichComponent;
-    expect(food.classList.contains('assembled')).toBe(false);
-    sandwich.progress.set(1);
+    expect(page.querySelectorAll('.chicken-piece')).toHaveLength(5);
+    const food = page.querySelector('.food-scene')!;
+    const story = fixture.debugElement.query(By.directive(FoodStoryComponent))
+      .componentInstance as FoodStoryComponent;
+    expect(food.getAttribute('data-stage')).toBe('fresh');
+    story.progress.set(1);
     fixture.detectChanges();
-    expect(food.classList.contains('assembled')).toBe(true);
-    expect(page.querySelector('#sandwich-state')?.textContent).toContain('All six layers together');
-    sandwich.progress.set(0);
+    expect(food.getAttribute('data-stage')).toBe('served');
+    expect(page.querySelector('#food-story-state')?.textContent).toContain(
+      'Five golden pieces in the pot',
+    );
+    story.progress.set(0);
     fixture.detectChanges();
-    expect(food.classList.contains('assembled')).toBe(false);
+    expect(food.getAttribute('data-stage')).toBe('fresh');
     expect(fixture.componentInstance.angle()).toBe(330);
     expect(fixture.componentInstance.tilt()).toBe(57);
-    expect(page.querySelector('app-sandwich button')).toBeNull();
+    expect(page.querySelector('app-food-story button')).toBeNull();
   });
 });

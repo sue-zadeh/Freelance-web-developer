@@ -9,119 +9,76 @@ import {
   viewChild,
 } from '@angular/core';
 
-/** Let visitors see every ingredient before assembling as the scene scrolls up. */
-export function sandwichScrollProgress(
+/** Hold the first image in view, then follow the visitor through the story. */
+export function foodStoryScrollProgress(
   top: number,
-  height: number,
+  trackHeight: number,
+  sceneHeight: number,
   viewportHeight: number,
 ): number {
-  if (![top, height, viewportHeight].every(Number.isFinite) || height <= 0 || viewportHeight <= 0)
+  if (
+    ![top, trackHeight, sceneHeight, viewportHeight].every(Number.isFinite) ||
+    sceneHeight <= 0 ||
+    trackHeight <= sceneHeight ||
+    viewportHeight <= 0
+  )
     return 0;
   // Keep the scene open as it enters and while its full height is readable.
   // Leave room for the sticky navigation, then build during the outgoing scroll.
-  const start = Math.min((viewportHeight - height) / 2 - 48, viewportHeight - height - 112);
-  const distance = Math.min(viewportHeight * 0.3, height * 0.5);
+  const start = Math.min(
+    (viewportHeight - sceneHeight) / 2 - 48,
+    viewportHeight - sceneHeight - 112,
+  );
+  const distance = trackHeight - sceneHeight;
   return Math.min(1, Math.max(0, (start - top) / distance));
 }
 
 @Component({
-  selector: 'app-sandwich',
-  templateUrl: './sandwich.html',
-  styleUrl: './sandwich.css',
+  selector: 'app-food-story',
+  templateUrl: './food-story.html',
+  styleUrl: './food-story.css',
 })
-export class SandwichComponent {
+export class FoodStoryComponent {
   readonly progress = signal(0);
   readonly reducedMotion = signal(false);
-  readonly layers = [
-    {
-      name: 'Toasted sourdough base',
-      column: 0,
-      row: 0,
-      height: 0,
-      bread: true,
-      x: -28,
-      y: 26,
-      lift: 12,
-      turn: -8,
-    },
-    {
-      name: 'Fresh lettuce leaves',
-      column: 1,
-      row: 0,
-      height: 12,
-      bread: false,
-      x: -74,
-      y: -22,
-      lift: 68,
-      turn: 11,
-    },
-    {
-      name: 'Juicy tomato slices',
-      column: 2,
-      row: 0,
-      height: 22,
-      bread: false,
-      x: 74,
-      y: 18,
-      lift: 116,
-      turn: -12,
-    },
-    {
-      name: 'Mature cheddar cheese',
-      column: 0,
-      row: 1,
-      height: 32,
-      bread: false,
-      x: -68,
-      y: -20,
-      lift: 166,
-      turn: 9,
-    },
-    {
-      name: 'Fresh cucumber rounds',
-      column: 1,
-      row: 1,
-      height: 42,
-      bread: false,
-      x: 68,
-      y: 25,
-      lift: 214,
-      turn: -10,
-    },
-    {
-      name: 'Golden toasted sourdough top',
-      column: 2,
-      row: 1,
-      height: 56,
-      bread: true,
-      x: 8,
-      y: -20,
-      lift: 264,
-      turn: 7,
-    },
+  private readonly pieces = [
+    { x: 0, y: 12, turn: -18, fromX: 0, fromY: -60 },
+    { x: -70, y: 28, turn: -30, fromX: -240, fromY: -155 },
+    { x: 63, y: 33, turn: 28, fromX: 240, fromY: -205 },
+    { x: -35, y: 74, turn: 42, fromX: -210, fromY: -260 },
+    { x: 36, y: 76, turn: -38, fromX: 210, fromY: -280 },
   ];
-  readonly breadDepths = [2, 4, 6];
+  private step(start: number, duration: number): number {
+    const value = Math.min(1, Math.max(0, (this.progress() - start) / duration));
+    return value * value * (3 - 2 * value);
+  }
   readonly stage = computed(() => {
-    if (this.progress() >= 0.99) return 'assembled';
-    return this.progress() <= 0.04 ? 'ingredients' : 'building';
+    if (this.progress() >= 0.96) return 'served';
+    if (this.progress() >= 0.42) return 'gathering';
+    return this.progress() <= 0.14 ? 'fresh' : 'crisping';
   });
-  readonly positionedLayers = computed(() =>
-    this.layers.map((layer, index) => {
-      const step = Math.min(1, Math.max(0, (this.progress() - 0.06 - index * 0.085) / 0.46));
-      const eased = step * step * (3 - 2 * step);
-      const remaining = 1 - eased;
-      const arc = Math.sin(step * Math.PI) ** 2 * 16;
+  readonly coating = computed(() => this.step(0.14, 0.23));
+  readonly pot = computed(() => this.step(0.28, 0.2));
+  readonly crumbs = computed(() => Math.sin(this.step(0.1, 0.52) * Math.PI));
+  readonly positionedPieces = computed(() =>
+    this.pieces.map((piece, index) => {
+      const movement = this.step(index === 0 ? 0.34 : 0.38 + index * 0.065, 0.3);
+      const remaining = 1 - movement;
+      const arc = Math.sin(movement * Math.PI) * (index === 0 ? 35 : 75);
       const number = (value: number) => Math.round(value * 1000) / 1000;
       return {
-        ...layer,
-        placed: step === 1,
-        transform: `translate3d(${number(layer.x * remaining)}px, ${number(layer.y * remaining)}px, ${number(layer.height + layer.lift * remaining + arc)}px) rotateZ(${number(layer.turn * remaining)}deg)`,
+        index,
+        hero: index === 0,
+        placed: movement === 1,
+        opacity: index === 0 ? 1 : this.step(0.32 + index * 0.065, 0.1),
+        transform: `translate3d(${number(piece.fromX * remaining + piece.x * movement)}px, ${number(piece.fromY * remaining + piece.y * movement - arc)}px, 0) rotate(${number(-8 * remaining + piece.turn * movement)}deg) scale(${number(index === 0 ? 1 + remaining * 0.8 : 1)})`,
       };
     }),
   );
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly scene = viewChild.required<ElementRef<HTMLElement>>('foodScene');
+  private readonly track = viewChild.required<ElementRef<HTMLElement>>('foodTrack');
   private view?: Window;
   private motion?: MediaQueryList;
   private observer?: IntersectionObserver;
@@ -161,15 +118,15 @@ export class SandwichComponent {
     if (typeof IntersectionObserver !== 'undefined') {
       this.observer = new IntersectionObserver(
         (entries) => {
-          const entry = entries.find((item) => item.target === this.scene().nativeElement);
+          const entry = entries.find((item) => item.target === this.track().nativeElement);
           if (!entry) return;
           this.nearViewport = entry.isIntersecting;
-          // Update at the boundary too, so scrolling back always restores the ingredients.
+          // Update at the boundary too, so scrolling back restores the opening image.
           this.requestFrame();
         },
         { rootMargin: '120px 0px', threshold: 0 },
       );
-      this.observer.observe(this.scene().nativeElement);
+      this.observer.observe(this.track().nativeElement);
     }
     this.requestFrame();
   }
@@ -206,9 +163,14 @@ export class SandwichComponent {
   }
 
   private updateProgress(): void {
-    const bounds = this.scene().nativeElement.getBoundingClientRect();
+    const bounds = this.track().nativeElement.getBoundingClientRect();
     this.progress.set(
-      sandwichScrollProgress(bounds.top, bounds.height, this.view?.innerHeight ?? 0),
+      foodStoryScrollProgress(
+        bounds.top,
+        bounds.height,
+        this.scene().nativeElement.getBoundingClientRect().height,
+        this.view?.innerHeight ?? 0,
+      ),
     );
   }
 
