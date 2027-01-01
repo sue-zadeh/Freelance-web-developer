@@ -8,7 +8,7 @@
       class="food-scene"
       [attr.data-stage]="stage()"
       role="img"
-      aria-label="A scroll-controlled food story: a fresh chicken drumstick turns golden and crispy, then five pieces swoop into a cast iron pot."
+      aria-label="A food story: a fresh chicken drumstick turns golden while you watch, then five pieces swoop into a cast iron pot as you scroll."
     >
       <div class="food-light" [style.opacity]="0.45 + coating() * 0.55" aria-hidden="true"></div>
       <div class="food-artboard" aria-hidden="true">
@@ -54,6 +54,8 @@
             @if (piece.hero) {
               <div class="food-sprite raw-chicken" [style.opacity]="1 - coating()">
                 <img
+                  #openingImage
+                  (load)="onImageLoad()"
                   src="/images/chicken-story.webp"
                   alt="Fresh chicken drumstick"
                   width="1312"
@@ -101,6 +103,9 @@
           @case ('crisping') {
             <span>02 / THE GOLDEN MOMENT</span><strong>Watch it turn golden.</strong>
           }
+          @case ('golden') {
+            <span>02 / THE GOLDEN MOMENT</span><strong>Golden. Ready for the next step.</strong>
+          }
           @case ('gathering') {
             <span>03 / BRING IT TOGETHER</span><strong>Here comes the good part.</strong>
           }
@@ -134,6 +139,9 @@
       }
       @case ('crisping') {
         From fresh to golden and crispy.
+      }
+      @case ('golden') {
+        Golden and crispy. Scroll to bring the pieces together.
       }
       @case ('gathering') {
         Five crispy pieces, coming together.

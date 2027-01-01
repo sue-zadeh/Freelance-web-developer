@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FoodStoryComponent, foodStoryScrollProgress } from './food-story';
 
-describe('Scroll-driven chicken story', () => {
+describe('Food story viewing and scroll motion', async () => {
   let fixture: ComponentFixture<FoodStoryComponent>;
   let top: number;
   let frameId: number;
+  let timestamp: number;
   let frames: Map<number, FrameRequestCallback>;
   let intersection: IntersectionObserverCallback;
   let motionChange: () => void;
@@ -12,28 +13,56 @@ describe('Scroll-driven chicken story', () => {
   let track: HTMLElement;
   let documentHidden: boolean;
   const disconnect = vi.fn();
-  const media = {
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  };
+  const media = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() };
 
-  function paint(): void {
+  function paint(milliseconds = 16): void {
+    timestamp += milliseconds;
     const pending = [...frames.values()];
     frames.clear();
-    pending.forEach((callback) => callback(0));
+    pending.forEach((callback) => callback(timestamp));
     fixture.detectChanges();
   }
-
-  function scrollTo(sceneTop: number): void {
-    top = sceneTop;
+  async function advance(milliseconds: number): Promise<void> {
+    for (let elapsed = 0; elapsed < milliseconds; elapsed += 16) {
+      paint();
+      await Promise.resolve();
+    }
+  }
+  function scrollTo(trackTop: number): void {
+    top = trackTop;
     window.dispatchEvent(new Event('scroll'));
+    paint();
+  }
+  function imageLoaded(): void {
+    fixture.nativeElement.querySelector('.raw-chicken img').dispatchEvent(new Event('load'));
+    paint();
+  }
+  function enterScene(): void {
+    imageLoaded();
+    scrollTo(220);
+  }
+  function reportIntersection(visible: boolean): void {
+    intersection(
+      [
+        {
+          target: track,
+          isIntersecting: visible,
+          intersectionRatio: visible ? 1 : 0,
+          boundingClientRect: track.getBoundingClientRect(),
+          intersectionRect: track.getBoundingClientRect(),
+          rootBounds: null,
+          time: timestamp,
+        },
+      ],
+      {} as IntersectionObserver,
+    );
     paint();
   }
 
   beforeEach(() => {
-    top = 820;
+    top = 1200;
     frameId = 0;
+    timestamp = 0;
     frames = new Map();
     documentHidden = false;
     media.matches = false;
@@ -63,21 +92,23 @@ describe('Scroll-driven chicken story', () => {
     fixture.detectChanges();
     scene = fixture.nativeElement.querySelector('.food-scene');
     track = fixture.nativeElement.querySelector('.food-track');
-    vi.spyOn(scene, 'getBoundingClientRect').mockReturnValue({ height: 560 } as DOMRect);
+    vi.spyOn(scene, 'getBoundingClientRect').mockImplementation(() => {
+      const sceneTop = Math.min(Math.max(top, 104), top + 1000);
+      return { top: sceneTop, bottom: sceneTop + 560, height: 560 } as DOMRect;
+    });
     vi.spyOn(track, 'getBoundingClientRect').mockImplementation(() => ({
       top,
-      height: 1200,
-      bottom: top + 1200,
+      height: 1560,
+      bottom: top + 1560,
       left: 0,
-      right: 340,
-      width: 340,
+      right: 420,
+      width: 420,
       x: 0,
       y: top,
       toJSON: () => ({}),
     }));
     paint();
   });
-
   afterEach(() => {
     fixture.destroy();
     vi.restoreAllMocks();
@@ -104,7 +135,7 @@ describe('Scroll-driven chicken story', () => {
     [-124, 960, 400, 568, 0.5],
     [-284, 960, 400, 568, 1],
   ])(
-    'maps track top %s to bounded progress',
+    'maps track top %s to bounded scroll destination',
     (storyTop, height, sceneHeight, viewport, expected) => {
       expect(foodStoryScrollProgress(storyTop, height, sceneHeight, viewport)).toBeCloseTo(
         expected,
@@ -112,106 +143,154 @@ describe('Scroll-driven chicken story', () => {
     },
   );
 
-  it('shows fresh, crispy, gathering and served stages with reversible scroll and no click or timer', () => {
-    const page = fixture.nativeElement as HTMLElement;
+  it('holds the fresh view, turns golden with changing crumbs within three seconds without scrolling, then rests', async () => {
+    enterScene();
+    await advance(1400);
     expect(scene.dataset['stage']).toBe('fresh');
-    const openingPose = page.querySelectorAll<HTMLElement>('.chicken-piece')[0].style.transform;
-    // Entering, fully visible, and centred: the opening drumstick stays in view.
-    scrollTo(440);
-    expect(scene.dataset['stage']).toBe('fresh');
-    scrollTo(220);
-    expect(scene.dataset['stage']).toBe('fresh');
-    expect(page.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(0);
-    scrollTo(72);
+    await advance(600);
     expect(scene.dataset['stage']).toBe('crisping');
     expect(fixture.componentInstance.coating()).toBeGreaterThan(0);
-    scrollTo(-68);
-    expect(scene.dataset['stage']).toBe('gathering');
-    expect(page.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(0);
-    scrollTo(-108);
-    expect(page.querySelector('.chicken-piece')?.classList.contains('is-placed')).toBe(true);
-    expect(page.querySelectorAll('.chicken-piece.is-placed').length).toBeLessThan(5);
-    scrollTo(-228);
-    expect(scene.dataset['stage']).toBe('served');
-    expect(page.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(5);
-    expect(page.querySelector('#food-story-state')?.textContent).toContain('Ready to serve');
-    scrollTo(820);
-    expect(scene.dataset['stage']).toBe('fresh');
-    expect(page.querySelectorAll<HTMLElement>('.chicken-piece')[0].style.transform).toBe(
-      openingPose,
-    );
-    expect(page.querySelector('button, app-orbit-control')).toBeNull();
+    expect(fixture.componentInstance.coating()).toBeLessThan(1);
+    expect(fixture.componentInstance.crumbs()).toBeGreaterThan(0.5);
+    await advance(900);
+    expect(scene.dataset['stage']).toBe('golden');
+    expect(fixture.componentInstance.coating()).toBe(1);
+    expect(fixture.componentInstance.pot()).toBe(0);
+    expect(fixture.componentInstance.progress()).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(0);
+    expect(frames.size).toBe(0);
   });
 
-  it('batches scroll events into one frame and recalculates on resize', () => {
+  it('waits until the photograph is loaded and in view before starting its viewing clock', async () => {
+    scrollTo(220);
+    await advance(5000);
+    expect(scene.dataset['stage']).toBe('fresh');
+    expect(frames.size).toBe(0);
+    imageLoaded();
+    await advance(1000);
+    expect(scene.dataset['stage']).toBe('fresh');
+    await advance(1900);
+    expect(scene.dataset['stage']).toBe('golden');
+  });
+
+  it('keeps an offscreen photograph still even when it has already loaded', async () => {
+    imageLoaded();
+    await advance(6000);
+    expect(fixture.componentInstance.coating()).toBe(0);
+    expect(frames.size).toBe(0);
+    scrollTo(220);
+    await advance(1400);
+    expect(scene.dataset['stage']).toBe('fresh');
+  });
+
+  it('speeds up coating on a fast scroll but brings five pieces into the pot gradually over several seconds', async () => {
+    enterScene();
+    scrollTo(-588);
+    await advance(500);
+    expect(fixture.componentInstance.coating()).toBeGreaterThan(0.5);
+    expect(fixture.componentInstance.pot()).toBeGreaterThan(0.5);
+    await advance(1500);
+    expect(scene.dataset['stage']).toBe('gathering');
+    expect(fixture.nativeElement.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(1);
+    await advance(1600);
+    expect(fixture.nativeElement.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(3);
+    await advance(2200);
+    expect(scene.dataset['stage']).toBe('served');
+    expect(fixture.nativeElement.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(5);
+    expect(frames.size).toBe(0);
+    expect(fixture.nativeElement.querySelector('button, app-orbit-control')).toBeNull();
+  });
+
+  it('shows the pot early after a small scroll while the pieces are still waiting', async () => {
+    enterScene();
+    scrollTo(96);
+    await advance(650);
+    expect(fixture.componentInstance.pot()).toBeGreaterThan(0);
+    expect(fixture.nativeElement.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(0);
+  });
+
+  it('reverses smoothly and replays the fresh-to-golden viewing moment on return', async () => {
+    enterScene();
+    const openingPose = fixture.nativeElement.querySelector('.hero-piece').style.transform;
+    scrollTo(-588);
+    await advance(5800);
+    expect(scene.dataset['stage']).toBe('served');
+    scrollTo(1200);
+    expect(scene.dataset['stage']).toBe('fresh');
+    expect(frames.size).toBe(0);
+    scrollTo(220);
+    expect(fixture.nativeElement.querySelector('.hero-piece').style.transform).toBe(openingPose);
+    await advance(2900);
+    expect(scene.dataset['stage']).toBe('golden');
+  });
+
+  it('batches scroll reads and does not reread layout for the timed animation frames', async () => {
+    enterScene();
     const readBounds = vi.mocked(track.getBoundingClientRect);
     readBounds.mockClear();
-    top = -28;
-    for (let i = 0; i < 4; i++) window.dispatchEvent(new Event('scroll'));
+    await advance(2900);
     expect(readBounds).not.toHaveBeenCalled();
+    top = -208;
+    for (let count = 0; count < 4; count++) window.dispatchEvent(new Event('scroll'));
     paint();
     expect(readBounds).toHaveBeenCalledOnce();
+    await advance(3200);
     expect(fixture.componentInstance.progress()).toBeCloseTo(0.5);
-    top = -228;
+    expect(readBounds).toHaveBeenCalledOnce();
     window.dispatchEvent(new Event('resize'));
     paint();
-    expect(fixture.componentInstance.progress()).toBe(1);
+    expect(readBounds).toHaveBeenCalledTimes(2);
   });
 
-  it('does not calculate offscreen frames and updates when the food enters again', () => {
-    const entry = (visible: boolean) =>
-      intersection(
-        [
-          {
-            target: track,
-            isIntersecting: visible,
-            intersectionRatio: visible ? 1 : 0,
-            boundingClientRect: track.getBoundingClientRect(),
-            intersectionRect: track.getBoundingClientRect(),
-            rootBounds: null,
-            time: 0,
-          },
-        ],
-        {} as IntersectionObserver,
-      );
-    entry(false);
-    paint();
+  it('stops offscreen work and resumes from the next intersection notification', async () => {
+    enterScene();
+    top = 1200;
+    reportIntersection(false);
     const readBounds = vi.mocked(track.getBoundingClientRect);
     readBounds.mockClear();
-    scrollTo(-228);
+    scrollTo(-588);
+    await advance(1000);
     expect(readBounds).not.toHaveBeenCalled();
-    entry(true);
-    paint();
+    expect(frames.size).toBe(0);
+    reportIntersection(true);
+    await advance(5800);
     expect(scene.dataset['stage']).toBe('served');
   });
 
-  it('shows a still finished pot for reduced motion and follows preference changes', () => {
+  it('uses a still finished pot for reduced motion without a timer or pending animation', async () => {
+    enterScene();
     media.matches = true;
     motionChange();
     fixture.detectChanges();
     expect(scene.dataset['stage']).toBe('served');
+    expect(fixture.componentInstance.coating()).toBe(1);
+    expect(fixture.componentInstance.pot()).toBe(1);
     expect(fixture.nativeElement.textContent).toContain('A still view');
-    scrollTo(820);
-    expect(fixture.componentInstance.progress()).toBe(1);
+    expect(frames.size).toBe(0);
     media.matches = false;
     motionChange();
     paint();
+    await advance(1300);
     expect(scene.dataset['stage']).toBe('fresh');
   });
 
-  it('cancels hidden-tab work, resumes on return and releases resources on teardown', () => {
-    top = -228;
-    window.dispatchEvent(new Event('scroll'));
+  it('pauses the viewing clock in hidden tabs and releases all work on teardown', async () => {
+    enterScene();
+    await advance(1000);
     documentHidden = true;
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(frames.size).toBe(0);
-    window.dispatchEvent(new Event('scroll'));
+    await advance(10000);
     expect(frames.size).toBe(0);
     documentHidden = false;
     document.dispatchEvent(new Event('visibilitychange'));
     paint();
-    expect(scene.dataset['stage']).toBe('served');
-    window.dispatchEvent(new Event('scroll'));
+    await advance(900);
+    expect(scene.dataset['stage']).toBe('crisping');
+    expect(fixture.componentInstance.coating()).toBeLessThan(0.5);
+    await advance(1100);
+    expect(scene.dataset['stage']).toBe('golden');
+    scrollTo(-588);
+    expect(frames.size).toBe(1);
     fixture.destroy();
     expect(frames.size).toBe(0);
     expect(disconnect).toHaveBeenCalledOnce();

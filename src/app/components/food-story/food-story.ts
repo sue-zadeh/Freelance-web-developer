@@ -41,6 +41,8 @@ export function foodStoryScrollProgress(
 })
 export class FoodStoryComponent {
   readonly progress = signal(0);
+  readonly coating = signal(0);
+  readonly pot = signal(0);
   readonly reducedMotion = signal(false);
   private readonly pieces = [
     { x: 0, y: 12, turn: -18, fromX: 0, fromY: -60 },
@@ -49,21 +51,22 @@ export class FoodStoryComponent {
     { x: -35, y: 74, turn: 42, fromX: -210, fromY: -260 },
     { x: 36, y: 76, turn: -38, fromX: 210, fromY: -280 },
   ];
-  private step(start: number, duration: number): number {
-    const value = Math.min(1, Math.max(0, (this.progress() - start) / duration));
+  private step(start: number, duration: number, progress = this.progress()): number {
+    const value = Math.min(1, Math.max(0, (progress - start) / duration));
     return value * value * (3 - 2 * value);
   }
   readonly stage = computed(() => {
     if (this.progress() >= 0.96) return 'served';
-    if (this.progress() >= 0.42) return 'gathering';
-    return this.progress() <= 0.14 ? 'fresh' : 'crisping';
+    if (this.progress() > 0.13 || this.pot() > 0.3) return 'gathering';
+    if (this.coating() >= 0.995) return 'golden';
+    return this.coating() > 0.001 ? 'crisping' : 'fresh';
   });
-  readonly coating = computed(() => this.step(0.14, 0.23));
-  readonly pot = computed(() => this.step(0.28, 0.2));
-  readonly crumbs = computed(() => Math.sin(this.step(0.1, 0.52) * Math.PI));
+  readonly crumbs = computed(() =>
+    Math.max(Math.sin(this.coating() * Math.PI), Math.sin(this.step(0.08, 0.88) * Math.PI) * 0.5),
+  );
   readonly positionedPieces = computed(() =>
     this.pieces.map((piece, index) => {
-      const movement = this.step(index === 0 ? 0.34 : 0.38 + index * 0.065, 0.3);
+      const movement = this.step(0.14 + index * 0.155, 0.18);
       const remaining = 1 - movement;
       const arc = Math.sin(movement * Math.PI) * (index === 0 ? 35 : 75);
       const number = (value: number) => Math.round(value * 1000) / 1000;
@@ -71,7 +74,7 @@ export class FoodStoryComponent {
         index,
         hero: index === 0,
         placed: movement === 1,
-        opacity: index === 0 ? 1 : this.step(0.32 + index * 0.065, 0.1),
+        opacity: index === 0 ? 1 : this.step(0.07 + index * 0.05, 0.12),
         transform: `translate3d(${number(piece.fromX * remaining + piece.x * movement)}px, ${number(piece.fromY * remaining + piece.y * movement - arc)}px, 0) rotate(${number(-8 * remaining + piece.turn * movement)}deg) scale(${number(index === 0 ? 1 + remaining * 0.8 : 1)})`,
       };
     }),
@@ -80,10 +83,17 @@ export class FoodStoryComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly scene = viewChild.required<ElementRef<HTMLElement>>('foodScene');
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('foodTrack');
+  private readonly openingImage = viewChild.required<ElementRef<HTMLImageElement>>('openingImage');
   private view?: Window;
   private motion?: MediaQueryList;
   private observer?: IntersectionObserver;
   private frame?: number;
+  private lastFrameTime?: number;
+  private targetProgress = 0;
+  private visibleMilliseconds = 0;
+  private sceneVisible = false;
+  private imageReady = false;
+  private geometryDirty = true;
   private nearViewport = true;
   private destroyed = false;
 
@@ -107,6 +117,8 @@ export class FoodStoryComponent {
     const view = this.host.nativeElement.ownerDocument.defaultView;
     if (!view) return;
     this.view = view;
+    const image = this.openingImage().nativeElement;
+    this.imageReady ||= image.complete && image.naturalWidth > 0;
     this.motion = view.matchMedia?.('(prefers-reduced-motion: reduce)');
     this.reducedMotion.set(this.motion?.matches ?? false);
     this.motion?.addEventListener('change', this.onMotionChange);
@@ -120,14 +132,14 @@ export class FoodStoryComponent {
       this.observer = new IntersectionObserver(
         (entries) => {
           const entry = entries.find((item) => item.target === this.track().nativeElement);
-          if (!entry) return;
-          this.nearViewport = entry.isIntersecting;
+          if (entry) this.nearViewport = entry.isIntersecting;
           // Update at the boundary too, so scrolling back restores the opening image.
           this.requestFrame();
         },
-        { rootMargin: '120px 0px', threshold: 0 },
+        { threshold: [0, 0.6] },
       );
       this.observer.observe(this.track().nativeElement);
+      this.observer.observe(this.scene().nativeElement);
     }
     this.requestFrame();
   }
@@ -145,37 +157,95 @@ export class FoodStoryComponent {
     this.requestFrame();
   };
 
-  private requestFrame(): void {
+  readonly onImageLoad = (): void => {
+    this.imageReady = true;
+    this.requestFrame();
+  };
+
+  private requestFrame(readGeometry = true): void {
     if (this.destroyed) return;
+    if (readGeometry) this.geometryDirty = true;
     if (this.reducedMotion()) {
       this.cancelFrame();
       this.progress.set(1);
+      this.coating.set(1);
+      this.pot.set(1);
       return;
     }
     if (this.host.nativeElement.ownerDocument.hidden || this.frame !== undefined) return;
     if (!this.view?.requestAnimationFrame) {
-      this.updateProgress();
+      this.updateGeometry();
+      this.snapToScroll();
       return;
     }
-    this.frame = this.view.requestAnimationFrame(() => {
+    this.frame = this.view.requestAnimationFrame((timestamp) => {
       this.frame = undefined;
-      this.updateProgress();
+      if (this.geometryDirty) this.updateGeometry();
+      if (!this.sceneVisible) {
+        this.visibleMilliseconds = 0;
+        this.snapToScroll();
+        this.lastFrameTime = undefined;
+        return;
+      }
+      // Start the viewing clock only after the photograph is ready to see.
+      if (!this.imageReady) {
+        this.lastFrameTime = undefined;
+        return;
+      }
+      const delta =
+        this.lastFrameTime === undefined
+          ? 0
+          : Math.min(100, Math.max(0, timestamp - this.lastFrameTime));
+      this.lastFrameTime = timestamp;
+      this.visibleMilliseconds += delta;
+      const automaticCoating = this.step(1500, 1250, this.visibleMilliseconds);
+      const coatingTarget = Math.max(automaticCoating, this.step(0.04, 0.2, this.targetProgress));
+      const potTarget = this.step(0.025, 0.15, this.targetProgress);
+      this.coating.set(this.approach(this.coating(), coatingTarget, delta / 700));
+      this.pot.set(this.approach(this.pot(), potTarget, delta / 600));
+      // A fast wheel or touch gesture changes the destination, never teleports all five pieces.
+      const duration = this.targetProgress >= this.progress() ? 5600 : 1200;
+      this.progress.set(this.approach(this.progress(), this.targetProgress, delta / duration));
+      if (
+        this.visibleMilliseconds < 2750 ||
+        this.coating() !== coatingTarget ||
+        this.pot() !== potTarget ||
+        this.progress() !== this.targetProgress
+      ) {
+        this.requestFrame(false);
+      } else this.lastFrameTime = undefined;
     });
   }
 
-  private updateProgress(): void {
+  private approach(current: number, target: number, distance: number): number {
+    return current < target
+      ? Math.min(target, current + distance)
+      : Math.max(target, current - distance);
+  }
+
+  private snapToScroll(): void {
+    this.progress.set(this.targetProgress);
+    this.coating.set(this.step(0.04, 0.2, this.targetProgress));
+    this.pot.set(this.step(0.025, 0.15, this.targetProgress));
+  }
+
+  private updateGeometry(): void {
+    this.geometryDirty = false;
     const bounds = this.track().nativeElement.getBoundingClientRect();
-    this.progress.set(
-      foodStoryScrollProgress(
-        bounds.top,
-        bounds.height,
-        this.scene().nativeElement.getBoundingClientRect().height,
-        this.view?.innerHeight ?? 0,
-      ),
+    const scene = this.scene().nativeElement.getBoundingClientRect();
+    const viewportHeight = this.view?.innerHeight ?? 0;
+    this.targetProgress = foodStoryScrollProgress(
+      bounds.top,
+      bounds.height,
+      scene.height,
+      viewportHeight,
     );
+    const visibleHeight = Math.min(scene.bottom, viewportHeight) - Math.max(scene.top, 104);
+    this.sceneVisible = scene.height > 0 && visibleHeight >= scene.height * 0.6;
   }
 
   private cancelFrame(): void {
+    this.lastFrameTime = undefined;
     if (this.frame === undefined) return;
     this.view?.cancelAnimationFrame(this.frame);
     this.frame = undefined;
