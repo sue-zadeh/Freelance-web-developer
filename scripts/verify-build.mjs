@@ -123,7 +123,8 @@ check('Animated content stays visible without JavaScript and room controls are p
     document.querySelector('link[rel="preload"][as="image"]')?.getAttribute('href'),
     document.querySelector('.raw-chicken img')?.getAttribute('src'),
   );
-  assert.ok(html.includes('five pieces swoop into a cast iron pot'));
+  assert.ok(html.includes('five pieces move from beside the pot into it'));
+  assert.equal(document.querySelectorAll('.food-surface').length, 1);
   assert.ok(!html.includes('sandwich-state'));
   assert.equal(document.querySelectorAll('input[type=range]').length, 0);
   assert.equal(document.querySelectorAll('[data-aos]').length, 0);

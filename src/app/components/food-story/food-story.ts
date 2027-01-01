@@ -45,11 +45,11 @@ export class FoodStoryComponent {
   readonly pot = signal(0);
   readonly reducedMotion = signal(false);
   private readonly pieces = [
-    { x: 0, y: 12, turn: -18, fromX: 0, fromY: -60 },
-    { x: -70, y: 28, turn: -30, fromX: -240, fromY: -155 },
-    { x: 63, y: 33, turn: 28, fromX: 240, fromY: -205 },
-    { x: -35, y: 74, turn: 42, fromX: -210, fromY: -260 },
-    { x: 36, y: 76, turn: -38, fromX: 210, fromY: -280 },
+    { x: 62, y: 72, turn: -18, fromX: -117, fromY: 162 },
+    { x: 20, y: 68, turn: -16, fromX: -102, fromY: 176 },
+    { x: 96, y: 78, turn: 22, fromX: -72, fromY: 180 },
+    { x: 42, y: 100, turn: 24, fromX: -125, fromY: 170 },
+    { x: 84, y: 103, turn: -14, fromX: -38, fromY: 178 },
   ];
   private step(start: number, duration: number, progress = this.progress()): number {
     const value = Math.min(1, Math.max(0, (progress - start) / duration));
@@ -66,16 +66,31 @@ export class FoodStoryComponent {
   );
   readonly positionedPieces = computed(() =>
     this.pieces.map((piece, index) => {
-      const movement = this.step(0.14 + index * 0.155, 0.18);
+      const movement = this.step(0.23 + index * 0.125, 0.22);
       const remaining = 1 - movement;
-      const arc = Math.sin(movement * Math.PI) * (index === 0 ? 35 : 75);
       const number = (value: number) => Math.round(value * 1000) / 1000;
+      // A short lift from the neighbouring counter to the rim, never a fall from above.
+      const x = number(
+        remaining ** 2 * piece.fromX +
+          2 * remaining * movement * (piece.fromX + (piece.x - piece.fromX) * 0.3) +
+          movement ** 2 * piece.x,
+      );
+      const y = number(
+        remaining ** 2 * piece.fromY +
+          2 * remaining * movement * (piece.y + 18) +
+          movement ** 2 * piece.y,
+      );
+      const scale = number(index === 0 ? 1 + remaining * 0.65 : 0.92 + movement * 0.08);
       return {
         index,
+        x,
+        y,
         hero: index === 0,
         placed: movement === 1,
-        opacity: index === 0 ? 1 : this.step(0.07 + index * 0.05, 0.12),
-        transform: `translate3d(${number(piece.fromX * remaining + piece.x * movement)}px, ${number(piece.fromY * remaining + piece.y * movement - arc)}px, 0) rotate(${number(-8 * remaining + piece.turn * movement)}deg) scale(${number(index === 0 ? 1 + remaining * 0.8 : 1)})`,
+        opacity: index === 0 ? 1 : this.step(0.1 + index * 0.04, 0.12),
+        contactOpacity: remaining,
+        contactTransform: `translateX(${x}px) scaleX(${index === 0 ? number(1 + remaining * 0.65) : 1})`,
+        transform: `translate3d(${x}px, ${y}px, 0) rotate(${number(35 * remaining + piece.turn * movement)}deg) scale(${scale})`,
       };
     }),
   );
@@ -200,10 +215,10 @@ export class FoodStoryComponent {
       const automaticCoating = this.step(1500, 1250, this.visibleMilliseconds);
       const coatingTarget = Math.max(automaticCoating, this.step(0.04, 0.2, this.targetProgress));
       const potTarget = this.step(0.025, 0.15, this.targetProgress);
-      this.coating.set(this.approach(this.coating(), coatingTarget, viewingDelta / 700));
-      this.pot.set(this.approach(this.pot(), potTarget, delta / 600));
-      // A fast wheel or touch gesture changes the destination, never teleports all five pieces.
-      const duration = this.targetProgress >= this.progress() ? 5600 : 1200;
+      this.coating.set(this.approach(this.coating(), coatingTarget, viewingDelta / 300));
+      this.pot.set(this.approach(this.pot(), potTarget, delta / 450));
+      // Follow the reference's short, brisk transfer with a small stagger between pieces.
+      const duration = this.targetProgress >= this.progress() ? 1450 : 700;
       this.progress.set(this.approach(this.progress(), this.targetProgress, delta / duration));
       if (
         this.visibleMilliseconds < 2750 ||

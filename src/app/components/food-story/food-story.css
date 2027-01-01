@@ -29,7 +29,7 @@
   letter-spacing: 0;
 }
 .food-track {
-  height: calc(var(--food-scene-height) + clamp(900px, 125svh, 1300px));
+  height: calc(var(--food-scene-height) + clamp(440px, 60svh, 640px));
   position: relative;
 }
 .food-scene {
@@ -78,34 +78,58 @@
   top: -100%;
 }
 .spice-cloud {
-  width: 350px;
-  left: 35px;
-  top: 55px;
+  width: 250px;
+  left: 0;
+  top: 285px;
   filter: drop-shadow(0 4px 8px #6e3b1622);
 }
 .pot-shadow {
   position: absolute;
-  left: 60px;
-  bottom: 8px;
-  width: 300px;
-  height: 48px;
+  left: 150px;
+  top: 443px;
+  width: 250px;
+  height: 30px;
   border-radius: 50%;
   background: radial-gradient(ellipse, #0009, transparent 70%);
 }
 .cooking-pot {
-  width: 360px;
-  left: 30px;
-  top: 190px;
+  width: 280px;
+  left: 132px;
+  top: 230px;
   filter: drop-shadow(0 12px 12px #0005);
 }
 .chicken-piece {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 154px;
-  height: 141px;
-  margin: -70px 0 0 -77px;
-  filter: drop-shadow(0 9px 7px #160d0c55);
+  width: 124px;
+  height: 114px;
+  margin: -57px 0 0 -62px;
+  filter: drop-shadow(0 4px 3px #160d0c44);
+}
+.food-surface {
+  position: absolute;
+  left: -30px;
+  top: 370px;
+  width: 480px;
+  height: 120px;
+  border-top: 1px solid #c9a07944;
+  background:
+    radial-gradient(ellipse at 45% 5%, #74513b88, transparent 70%),
+    linear-gradient(175deg, #49372e, #2b2323 80%);
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 -10px 0 #16131baa;
+}
+.piece-contact {
+  position: absolute;
+  left: 50%;
+  top: 448px;
+  width: 120px;
+  height: 18px;
+  margin-left: -60px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #080608a6, transparent 70%);
+  pointer-events: none;
 }
 .chicken-piece .food-sprite {
   width: 100%;

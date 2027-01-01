@@ -8,14 +8,22 @@
       class="food-scene"
       [attr.data-stage]="stage()"
       role="img"
-      aria-label="A food story: a fresh chicken drumstick turns golden while you watch, then five pieces swoop into a cast iron pot as you scroll."
+      aria-label="A food story: a chicken drumstick rests on the counter and turns golden while you watch. As you scroll, five pieces move from beside the pot into it."
     >
       <div class="food-light" [style.opacity]="0.45 + coating() * 0.55" aria-hidden="true"></div>
       <div class="food-artboard" aria-hidden="true">
+        <div class="food-surface"></div>
+        @for (piece of positionedPieces(); track piece.index) {
+          <div
+            class="piece-contact"
+            [style.opacity]="piece.opacity * piece.contactOpacity"
+            [style.transform]="piece.contactTransform"
+          ></div>
+        }
         <div
           class="food-sprite spice-cloud"
           [style.opacity]="0.25 + crumbs() * 0.65"
-          [style.transform]="'rotate(-20deg) scale(' + (0.85 + crumbs() * 0.3) + ')'"
+          [style.transform]="'rotate(-8deg) scale(' + (0.85 + crumbs() * 0.3) + ')'"
         >
           <img
             class="crumb-sheet"
@@ -31,7 +39,7 @@
         <div
           class="food-sprite cooking-pot"
           [style.opacity]="pot()"
-          [style.transform]="'translateY(' + (1 - pot()) * 90 + 'px)'"
+          [style.transform]="'translateX(' + (1 - pot()) * 14 + 'px)'"
         >
           <img
             class="pot-sheet"
@@ -82,7 +90,7 @@
         <div
           class="food-sprite cooking-pot pot-front"
           [style.opacity]="pot()"
-          [style.transform]="'translateY(' + (1 - pot()) * 90 + 'px)'"
+          [style.transform]="'translateX(' + (1 - pot()) * 14 + 'px)'"
         >
           <img
             class="pot-sheet"
