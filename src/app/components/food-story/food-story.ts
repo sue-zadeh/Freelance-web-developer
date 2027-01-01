@@ -192,16 +192,15 @@ export class FoodStoryComponent {
         this.lastFrameTime = undefined;
         return;
       }
-      const delta =
-        this.lastFrameTime === undefined
-          ? 0
-          : Math.min(100, Math.max(0, timestamp - this.lastFrameTime));
+      const viewingDelta =
+        this.lastFrameTime === undefined ? 0 : Math.max(0, timestamp - this.lastFrameTime);
+      const delta = Math.min(100, viewingDelta);
       this.lastFrameTime = timestamp;
-      this.visibleMilliseconds += delta;
+      this.visibleMilliseconds += viewingDelta;
       const automaticCoating = this.step(1500, 1250, this.visibleMilliseconds);
       const coatingTarget = Math.max(automaticCoating, this.step(0.04, 0.2, this.targetProgress));
       const potTarget = this.step(0.025, 0.15, this.targetProgress);
-      this.coating.set(this.approach(this.coating(), coatingTarget, delta / 700));
+      this.coating.set(this.approach(this.coating(), coatingTarget, viewingDelta / 700));
       this.pot.set(this.approach(this.pot(), potTarget, delta / 600));
       // A fast wheel or touch gesture changes the destination, never teleports all five pieces.
       const duration = this.targetProgress >= this.progress() ? 5600 : 1200;

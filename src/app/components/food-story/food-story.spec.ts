@@ -161,6 +161,17 @@ describe('Food story viewing and scroll motion', async () => {
     expect(frames.size).toBe(0);
   });
 
+  it('keeps the three-second viewing time even when rendering frames arrive slowly', async () => {
+    enterScene();
+    for (let frame = 0; frame < 6; frame++) {
+      paint(500);
+      await Promise.resolve();
+    }
+    expect(scene.dataset['stage']).toBe('golden');
+    expect(fixture.componentInstance.progress()).toBe(0);
+    expect(frames.size).toBe(0);
+  });
+
   it('waits until the photograph is loaded and in view before starting its viewing clock', async () => {
     scrollTo(220);
     await advance(5000);

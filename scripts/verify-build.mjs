@@ -119,6 +119,10 @@ check('Animated content stays visible without JavaScript and room controls are p
   assert.equal(document.querySelectorAll('app-orbit-control').length, 1);
   assert.equal(document.querySelectorAll('.chicken-piece').length, 5);
   assert.equal(document.querySelector('.food-scene')?.dataset.stage, 'fresh');
+  assert.equal(
+    document.querySelector('link[rel="preload"][as="image"]')?.getAttribute('href'),
+    document.querySelector('.raw-chicken img')?.getAttribute('src'),
+  );
   assert.ok(html.includes('five pieces swoop into a cast iron pot'));
   assert.ok(!html.includes('sandwich-state'));
   assert.equal(document.querySelectorAll('input[type=range]').length, 0);
