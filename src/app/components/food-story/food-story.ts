@@ -173,7 +173,9 @@ export class FoodStoryComponent {
   }
 
   private readonly onScroll = () => {
-    if (this.nearViewport) this.requestFrame();
+    // A jump from below the story to above it must still reach the reset boundary,
+    // even when IntersectionObserver never sees the track cross the viewport.
+    if (this.nearViewport || this.targetProgress > 0 || this.coating() > 0) this.requestFrame();
   };
   private readonly onResize = () => this.requestFrame();
   private readonly onVisibilityChange = () => {
@@ -195,6 +197,7 @@ export class FoodStoryComponent {
     if (readGeometry) this.geometryDirty = true;
     if (this.reducedMotion()) {
       this.cancelFrame();
+      this.targetProgress = 1;
       this.progress.set(1);
       this.coating.set(1);
       this.pot.set(1);
@@ -210,7 +213,6 @@ export class FoodStoryComponent {
       this.frame = undefined;
       if (this.geometryDirty) this.updateGeometry();
       if (!this.sceneVisible) {
-        this.visibleMilliseconds = 0;
         this.snapToScroll();
         this.lastFrameTime = undefined;
         return;
@@ -226,13 +228,16 @@ export class FoodStoryComponent {
       this.lastFrameTime = timestamp;
       this.visibleMilliseconds += viewingDelta;
       const automaticCoating = this.step(1500, 1250, this.visibleMilliseconds);
-      const coatingTarget = Math.max(automaticCoating, this.step(0.04, 0.2, this.targetProgress));
-      const potTarget = this.step(0.025, 0.15, this.targetProgress);
+      const coatingTarget = Math.max(
+        this.coating(),
+        automaticCoating,
+        this.step(0.04, 0.2, this.targetProgress),
+      );
+      const potTarget = Math.max(this.pot(), this.step(0.025, 0.15, this.targetProgress));
       this.coating.set(this.approach(this.coating(), coatingTarget, viewingDelta / 300));
       this.pot.set(this.approach(this.pot(), potTarget, delta / 450));
       // Follow the reference's short, brisk transfer with a small stagger between pieces.
-      const duration = this.targetProgress >= this.progress() ? 1450 : 700;
-      this.progress.set(this.approach(this.progress(), this.targetProgress, delta / duration));
+      this.progress.set(this.approach(this.progress(), this.targetProgress, delta / 1450));
       if (
         this.visibleMilliseconds < 2750 ||
         this.coating() !== coatingTarget ||
@@ -252,8 +257,17 @@ export class FoodStoryComponent {
 
   private snapToScroll(): void {
     this.progress.set(this.targetProgress);
-    this.coating.set(this.step(0.04, 0.2, this.targetProgress));
-    this.pot.set(this.step(0.025, 0.15, this.targetProgress));
+    this.coating.set(Math.max(this.coating(), this.step(0.04, 0.2, this.targetProgress)));
+    this.pot.set(Math.max(this.pot(), this.step(0.025, 0.15, this.targetProgress)));
+  }
+
+  private resetStory(): void {
+    this.targetProgress = 0;
+    this.visibleMilliseconds = 0;
+    this.lastFrameTime = undefined;
+    this.progress.set(0);
+    this.coating.set(0);
+    this.pot.set(0);
   }
 
   private updateGeometry(): void {
@@ -261,12 +275,15 @@ export class FoodStoryComponent {
     const bounds = this.track().nativeElement.getBoundingClientRect();
     const scene = this.scene().nativeElement.getBoundingClientRect();
     const viewportHeight = this.view?.innerHeight ?? 0;
-    this.targetProgress = foodStoryScrollProgress(
-      bounds.top,
-      bounds.height,
-      scene.height,
-      viewportHeight,
-    );
+    if (viewportHeight > 0 && bounds.top >= viewportHeight) this.resetStory();
+    else {
+      // Keep the furthest point reached during this visit. Scrolling up, returning
+      // from below, or a mobile address-bar resize must never pull pieces out.
+      this.targetProgress = Math.max(
+        this.targetProgress,
+        foodStoryScrollProgress(bounds.top, bounds.height, scene.height, viewportHeight),
+      );
+    }
     const visibleHeight = Math.min(scene.bottom, viewportHeight) - Math.max(scene.top, 104);
     this.sceneVisible = scene.height > 0 && visibleHeight >= scene.height * 0.6;
   }

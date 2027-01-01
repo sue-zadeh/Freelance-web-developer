@@ -255,21 +255,33 @@ describe('Food story viewing and scroll motion', async () => {
     expect(component.positionedPieces().every((piece) => piece.placed)).toBe(true);
   });
 
-  it('reverses through the same over-rim path and keeps the settled pieces behind the front rim', () => {
+  it('keeps all five pieces in the pot during repeated small upward and downward scrolls and a mobile resize', async () => {
+    enterScene();
     const component = fixture.componentInstance;
-    component.progress.set(0.34);
-    const outward = component.positionedPieces();
-    component.progress.set(1);
-    fixture.detectChanges();
+    scrollTo(-188);
+    await advance(3000);
+    const served = component.positionedPieces();
+    for (const position of [-100, 0, 136, 0, 220, 800, 440, -100]) {
+      scrollTo(position);
+      await advance(900);
+      expect(scene.dataset['stage']).toBe('served');
+      expect(component.progress()).toBe(1);
+      expect(component.coating()).toBe(1);
+      expect(component.pot()).toBe(1);
+      expect(component.positionedPieces()).toEqual(served);
+    }
+    vi.stubGlobal('innerHeight', 844);
+    window.dispatchEvent(new Event('resize'));
+    paint();
+    await advance(900);
+    expect(component.positionedPieces()).toEqual(served);
     expect(fixture.nativeElement.querySelectorAll('[data-entry-phase="placed"]')).toHaveLength(5);
     expect(
       fixture.nativeElement
         .querySelector('.pot-front')
         .previousElementSibling.classList.contains('chicken-piece'),
     ).toBe(true);
-    component.progress.set(0.34);
-    fixture.detectChanges();
-    expect(component.positionedPieces()).toEqual(outward);
+    expect(frames.size).toBe(0);
   });
 
   it('shows the pot early after a small scroll while the pieces are still waiting', async () => {
@@ -280,19 +292,102 @@ describe('Food story viewing and scroll motion', async () => {
     expect(fixture.nativeElement.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(0);
   });
 
-  it('reverses smoothly and replays the fresh-to-golden viewing moment on return', async () => {
+  it('restarts only after the whole story leaves below the viewport, then plays fresh to golden on the next downward visit', async () => {
     enterScene();
     const openingPose = fixture.nativeElement.querySelector('.hero-piece').style.transform;
     scrollTo(-188);
     await advance(1550);
     expect(scene.dataset['stage']).toBe('served');
-    scrollTo(1200);
+    scrollTo(999); // One pixel remains visible: keep the filled pot.
+    expect(scene.dataset['stage']).toBe('served');
+    scrollTo(1000); // The story is now entirely below the viewport.
     expect(scene.dataset['stage']).toBe('fresh');
+    expect(fixture.componentInstance.progress()).toBe(0);
+    expect(fixture.componentInstance.coating()).toBe(0);
+    expect(fixture.componentInstance.pot()).toBe(0);
     expect(frames.size).toBe(0);
     scrollTo(220);
     expect(fixture.nativeElement.querySelector('.hero-piece').style.transform).toBe(openingPose);
     await advance(2900);
     expect(scene.dataset['stage']).toBe('golden');
+    scrollTo(-188);
+    await advance(1550);
+    expect(scene.dataset['stage']).toBe('served');
+  });
+
+  it('holds a partially completed transfer on upward scroll and advances only when the next downward scroll goes further', async () => {
+    enterScene();
+    const component = fixture.componentInstance;
+    scrollTo(-8);
+    await advance(3000);
+    const halfway = component.positionedPieces();
+    expect(component.progress()).toBeCloseTo(0.5);
+    for (const position of [136, 0, 220, -8]) {
+      scrollTo(position);
+      await advance(900);
+      expect(component.progress()).toBeCloseTo(0.5);
+      expect(component.positionedPieces()).toEqual(halfway);
+    }
+    scrollTo(-100);
+    await advance(1000);
+    expect(component.progress()).toBeGreaterThan(0.5);
+  });
+
+  it('retains the filled pot below the story and when returning upward from a later section', async () => {
+    enterScene();
+    scrollTo(-188);
+    await advance(3000);
+    scrollTo(-1400);
+    expect(scene.dataset['stage']).toBe('served');
+    expect(frames.size).toBe(0);
+    scrollTo(220);
+    await advance(3000);
+    expect(scene.dataset['stage']).toBe('served');
+    expect(fixture.nativeElement.querySelectorAll('.chicken-piece.is-placed')).toHaveLength(5);
+    expect(frames.size).toBe(0);
+  });
+
+  it('resets after a jump from far below to fully above even if no intersecting observer entry occurs', async () => {
+    enterScene();
+    scrollTo(-188);
+    await advance(3000);
+    top = -1400;
+    reportIntersection(false);
+    expect(scene.dataset['stage']).toBe('served');
+    scrollTo(1200);
+    expect(scene.dataset['stage']).toBe('fresh');
+    expect(frames.size).toBe(0);
+    top = 220;
+    reportIntersection(true);
+    expect(scene.dataset['stage']).toBe('fresh');
+    await advance(2900);
+    expect(scene.dataset['stage']).toBe('golden');
+  });
+
+  it('does not turn crispy chicken raw when scrolling upward through a partially visible scene', async () => {
+    enterScene();
+    await advance(2100);
+    const coating = fixture.componentInstance.coating();
+    expect(coating).toBeGreaterThan(0);
+    scrollTo(800);
+    expect(fixture.componentInstance.coating()).toBe(coating);
+    expect(frames.size).toBe(0);
+    scrollTo(220);
+    expect(fixture.componentInstance.coating()).toBeGreaterThanOrEqual(coating);
+    await advance(900);
+    expect(scene.dataset['stage']).toBe('golden');
+  });
+
+  it('keeps the same one-way behavior without requestAnimationFrame support', async () => {
+    enterScene();
+    await advance(3000);
+    vi.stubGlobal('requestAnimationFrame', undefined);
+    scrollTo(-188);
+    expect(scene.dataset['stage']).toBe('served');
+    scrollTo(220);
+    expect(scene.dataset['stage']).toBe('served');
+    scrollTo(1200);
+    expect(scene.dataset['stage']).toBe('fresh');
   });
 
   it('batches scroll reads and does not reread layout for the timed animation frames', async () => {
@@ -342,6 +437,8 @@ describe('Food story viewing and scroll motion', async () => {
     motionChange();
     paint();
     await advance(1300);
+    expect(scene.dataset['stage']).toBe('served');
+    scrollTo(1200);
     expect(scene.dataset['stage']).toBe('fresh');
   });
 
