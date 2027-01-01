@@ -4,6 +4,8 @@ import { StudioPageComponent } from './studio-page';
 import { NavbarComponent } from './components/navbar/navbar';
 import { ProjectsComponent } from './components/projects/projects';
 import { ShowroomComponent } from './components/showroom/showroom';
+import { SandwichComponent } from './components/sandwich/sandwich';
+import { By } from '@angular/platform-browser';
 import { FormPilotComponent } from './components/formpilot/formpilot';
 import { ClientFeedbackComponent } from './components/client-feedback/client-feedback';
 
@@ -257,10 +259,10 @@ describe('Interactive 3D concepts', () => {
     };
     return { fixture, page, button, orb, key };
   }
-  it('replaces both range sliders with an accessible orb and keeps top/perspective/reset views', () => {
+  it('keeps an accessible room orb and top/perspective/reset views without food rotation controls', () => {
     const { fixture, page, button, key } = setup();
     expect(page.querySelectorAll('input[type="range"]')).toHaveLength(0);
-    expect(page.querySelectorAll('app-orbit-control')).toHaveLength(2);
+    expect(page.querySelectorAll('app-orbit-control')).toHaveLength(1);
     for (let i = 0; i < 36; i++) key('ArrowRight');
     expect(fixture.componentInstance.angle()).toBe(330);
     button('Top view').click();
@@ -285,19 +287,22 @@ describe('Interactive 3D concepts', () => {
     expect(button('Evening').getAttribute('aria-pressed')).toBe('true');
     expect(page.querySelector('.demo-panel')?.classList.contains('evening')).toBe(true);
   });
-  it('assembles and separates six food layers without changing the room', () => {
-    const { fixture, page, button } = setup();
+  it('keeps the scrolling food story independent of the room view', () => {
+    const { fixture, page } = setup();
     expect(page.querySelectorAll('.ingredient')).toHaveLength(6);
     const food = page.querySelector('.sandwich-panel')!;
+    const sandwich = fixture.debugElement.query(By.directive(SandwichComponent))
+      .componentInstance as SandwichComponent;
     expect(food.classList.contains('assembled')).toBe(false);
-    button('Bring the layers together').click();
+    sandwich.progress.set(1);
     fixture.detectChanges();
     expect(food.classList.contains('assembled')).toBe(true);
-    expect(button('Separate the layers').getAttribute('aria-pressed')).toBe('true');
     expect(page.querySelector('#sandwich-state')?.textContent).toContain('All six layers together');
-    button('Separate the layers').click();
+    sandwich.progress.set(0);
     fixture.detectChanges();
     expect(food.classList.contains('assembled')).toBe(false);
     expect(fixture.componentInstance.angle()).toBe(330);
+    expect(fixture.componentInstance.tilt()).toBe(57);
+    expect(page.querySelector('app-sandwich button')).toBeNull();
   });
 });

@@ -3,7 +3,6 @@
   height: 100%;
 }
 .sandwich-panel {
-  --orbit-ink: #d9cfc6;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -30,7 +29,9 @@
   letter-spacing: 0;
 }
 .food-scene {
-  height: 300px;
+  --build-progress: 0;
+  --food-scale: 0.9;
+  height: 340px;
   flex-shrink: 0;
   position: relative;
   display: grid;
@@ -45,27 +46,31 @@
   background: radial-gradient(ellipse, #fffdf4 35%, #e8deca 70%, #fbf7ed 78%, #dacbb3 93%);
   border: 1px solid #cbb99e;
   border-radius: 50%;
-  bottom: 20px;
+  bottom: 29px;
   transform: rotate(-8deg);
-  box-shadow: 8px 12px 18px #76503520;
+  box-shadow: 0 12px 28px #0006;
+}
+.food-glow {
+  position: absolute;
+  width: 245px;
+  height: 150px;
+  bottom: 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #d9bc9826, transparent 70%);
+  opacity: calc(0.3 + var(--build-progress) * 0.7);
+  pointer-events: none;
 }
 .sandwich-stack {
-  --layer-gap: 20px;
   width: 200px;
   height: 200px;
   position: relative;
   transform-style: preserve-3d;
-  transform: translateY(65px) rotateX(var(--food-tilt, 57deg)) rotateZ(var(--food-angle, 330deg));
-}
-.assembled .sandwich-stack {
-  --layer-gap: 0px;
+  transform: translateY(72px) scale(var(--food-scale)) rotateX(55deg) rotateZ(-22deg);
 }
 .ingredient {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: translateZ(calc(var(--height) + var(--layer) * var(--layer-gap)));
-  transition: transform 0.85s cubic-bezier(0.3, 0.1, 0.2, 1);
 }
 .ingredient-face {
   position: absolute;
@@ -84,7 +89,7 @@
 }
 .food-caption {
   text-align: center;
-  padding: 9px 18px 2px;
+  padding: 13px 20px 12px;
   color: #f2e4d4;
 }
 .food-kicker {
@@ -99,17 +104,29 @@
 .food-caption p {
   font-size: var(--text-body);
 }
-.food-button {
-  background: #d9bc98;
-  color: #30241d;
-  border-radius: 25px;
-  font-size: var(--text-small);
-  min-height: 44px;
-  margin: auto 20px 0;
+.food-story-progress {
+  height: 3px;
+  overflow: hidden;
+  background: #e1cbb22b;
+  margin: auto 28px 18px;
+  border-radius: 10px;
 }
-.food-button:is(:hover, :focus-visible) {
-  background: #ead0af;
-  color: #30241d;
+.food-story-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b69cdc, #e9c49e);
+  transform-origin: left;
+}
+.food-scroll-help {
+  color: #f1ddc6;
+  font-size: var(--text-small);
+  line-height: 1.7;
+  padding-inline: 20px;
+  text-align: center;
+}
+.food-scroll-help > span {
+  display: inline-block;
+  margin-right: 7px;
 }
 .food-state {
   color: #cbb9a8;
@@ -119,6 +136,16 @@
 }
 @media (min-width: 701px) and (max-width: 1050px) {
   .food-scene {
+    height: 340px;
+    --food-scale: 0.84;
+  }
+}
+@media (max-width: 390px) {
+  .food-scene {
+    --food-scale: 0.74;
     height: 320px;
+  }
+  .plate {
+    width: 215px;
   }
 }
