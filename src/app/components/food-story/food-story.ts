@@ -29,7 +29,8 @@ export function foodStoryScrollProgress(
     (viewportHeight - sceneHeight) / 2 - 48,
     viewportHeight - sceneHeight - 112,
   );
-  const distance = trackHeight - sceneHeight;
+  // Finish before the sticky scene releases, so the filled pot has its own pause.
+  const distance = Math.max(1, trackHeight - sceneHeight - 240);
   return Math.min(1, Math.max(0, (start - top) / distance));
 }
 

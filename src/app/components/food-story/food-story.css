@@ -29,7 +29,7 @@
   letter-spacing: 0;
 }
 .food-track {
-  height: calc(var(--food-scene-height) + clamp(280px, 48svh, 420px));
+  height: calc(var(--food-scene-height) + clamp(560px, 80svh, 720px));
   position: relative;
 }
 .food-scene {
