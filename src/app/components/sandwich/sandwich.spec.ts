@@ -63,8 +63,8 @@ describe('Scroll-driven sandwich', () => {
     scene = fixture.nativeElement.querySelector('.food-scene');
     vi.spyOn(scene, 'getBoundingClientRect').mockImplementation(() => ({
       top,
-      height: 340,
-      bottom: top + 340,
+      height: 560,
+      bottom: top + 560,
       left: 0,
       right: 340,
       width: 340,
@@ -82,10 +82,20 @@ describe('Scroll-driven sandwich', () => {
   });
 
   it.each([
-    [1100, 340, 1000, 0],
-    [684, 340, 1000, 0.5],
-    [300, 340, 1000, 1],
+    [1100, 560, 1000, 0],
+    [440, 560, 1000, 0],
+    [220, 560, 1000, 0],
+    [172, 560, 1000, 0],
+    [32, 560, 1000, 0.5],
+    [-108, 560, 1000, 1],
     [10, 0, 1000, 0],
+    [10, 560, 0, 0],
+    [Number.NaN, 560, 1000, 0],
+    [142, 560, 844, 0],
+    [120, 560, 800, 0],
+    [84, 400, 568, 0],
+    [-49.2, 400, 568, 0.5],
+    [-134.4, 400, 568, 1],
   ])('maps scene top %s to bounded progress', (sceneTop, height, viewport, expected) => {
     expect(sandwichScrollProgress(sceneTop, height, viewport)).toBeCloseTo(expected);
   });
@@ -94,13 +104,19 @@ describe('Scroll-driven sandwich', () => {
     const page = fixture.nativeElement as HTMLElement;
     expect(scene.dataset['stage']).toBe('ingredients');
     const separatedTop = page.querySelectorAll<HTMLElement>('.ingredient')[5].style.transform;
-    scrollTo(684);
+    // Entering, fully visible, and centred: all six layers stay separated.
+    scrollTo(440);
+    expect(scene.dataset['stage']).toBe('ingredients');
+    scrollTo(220);
+    expect(scene.dataset['stage']).toBe('ingredients');
+    expect(page.querySelectorAll('.ingredient.is-placed')).toHaveLength(0);
+    scrollTo(32);
     expect(scene.dataset['stage']).toBe('building');
     expect(page.querySelectorAll('.ingredient.is-placed')).toHaveLength(0);
-    scrollTo(650);
+    scrollTo(10);
     expect(page.querySelector('.ingredient')?.classList.contains('is-placed')).toBe(true);
     expect(page.querySelectorAll('.ingredient.is-placed').length).toBeLessThan(6);
-    scrollTo(548);
+    scrollTo(-108);
     expect(scene.dataset['stage']).toBe('assembled');
     expect(page.querySelectorAll('.ingredient.is-placed')).toHaveLength(6);
     expect(page.querySelector('#sandwich-state')?.textContent).toContain('Ready to serve');
@@ -113,13 +129,13 @@ describe('Scroll-driven sandwich', () => {
   it('batches scroll events into one frame and recalculates on resize', () => {
     const readBounds = vi.mocked(scene.getBoundingClientRect);
     readBounds.mockClear();
-    top = 684;
+    top = 32;
     for (let i = 0; i < 4; i++) window.dispatchEvent(new Event('scroll'));
     expect(readBounds).not.toHaveBeenCalled();
     paint();
     expect(readBounds).toHaveBeenCalledOnce();
     expect(fixture.componentInstance.progress()).toBeCloseTo(0.5);
-    top = 548;
+    top = -108;
     window.dispatchEvent(new Event('resize'));
     paint();
     expect(fixture.componentInstance.progress()).toBe(1);
@@ -145,7 +161,7 @@ describe('Scroll-driven sandwich', () => {
     paint();
     const readBounds = vi.mocked(scene.getBoundingClientRect);
     readBounds.mockClear();
-    scrollTo(548);
+    scrollTo(-108);
     expect(readBounds).not.toHaveBeenCalled();
     entry(true);
     paint();
@@ -167,7 +183,7 @@ describe('Scroll-driven sandwich', () => {
   });
 
   it('cancels hidden-tab work, resumes on return and releases resources on teardown', () => {
-    top = 548;
+    top = -108;
     window.dispatchEvent(new Event('scroll'));
     documentHidden = true;
     document.dispatchEvent(new Event('visibilitychange'));

@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-/** Finish the sequence while the whole food scene is still in view. */
+/** Let visitors see every ingredient before assembling as the scene scrolls up. */
 export function sandwichScrollProgress(
   top: number,
   height: number,
@@ -17,8 +17,10 @@ export function sandwichScrollProgress(
 ): number {
   if (![top, height, viewportHeight].every(Number.isFinite) || height <= 0 || viewportHeight <= 0)
     return 0;
-  const start = viewportHeight * 0.82;
-  const distance = Math.min(viewportHeight * 0.52, height * 0.8);
+  // Keep the scene open as it enters and while its full height is readable.
+  // Leave room for the sticky navigation, then build during the outgoing scroll.
+  const start = Math.min((viewportHeight - height) / 2 - 48, viewportHeight - height - 112);
+  const distance = Math.min(viewportHeight * 0.3, height * 0.5);
   return Math.min(1, Math.max(0, (start - top) / distance));
 }
 
@@ -37,9 +39,9 @@ export class SandwichComponent {
       row: 0,
       height: 0,
       bread: true,
-      x: -24,
-      y: 22,
-      lift: 18,
+      x: -28,
+      y: 26,
+      lift: 12,
       turn: -8,
     },
     {
@@ -48,9 +50,9 @@ export class SandwichComponent {
       row: 0,
       height: 12,
       bread: false,
-      x: -54,
-      y: -12,
-      lift: 45,
+      x: -74,
+      y: -22,
+      lift: 68,
       turn: 11,
     },
     {
@@ -59,9 +61,9 @@ export class SandwichComponent {
       row: 0,
       height: 22,
       bread: false,
-      x: 54,
-      y: 8,
-      lift: 72,
+      x: 74,
+      y: 18,
+      lift: 116,
       turn: -12,
     },
     {
@@ -70,9 +72,9 @@ export class SandwichComponent {
       row: 1,
       height: 32,
       bread: false,
-      x: -42,
-      y: -10,
-      lift: 100,
+      x: -68,
+      y: -20,
+      lift: 166,
       turn: 9,
     },
     {
@@ -81,9 +83,9 @@ export class SandwichComponent {
       row: 1,
       height: 42,
       bread: false,
-      x: 42,
-      y: 15,
-      lift: 126,
+      x: 68,
+      y: 25,
+      lift: 214,
       turn: -10,
     },
     {
@@ -93,8 +95,8 @@ export class SandwichComponent {
       height: 56,
       bread: true,
       x: 8,
-      y: -12,
-      lift: 152,
+      y: -20,
+      lift: 264,
       turn: 7,
     },
   ];

@@ -1,15 +1,15 @@
 .demo-section {
-  background:
-    radial-gradient(ellipse at 40% 0%, #352b49, transparent 65%), #191822;
+  background: radial-gradient(ellipse at 40% 0%, #352b49, transparent 65%), #191822;
   color: #f6f0fb;
   padding-block: 76px;
 }
 .demo-layout {
+  width: min(1560px, calc(100% - 48px));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1fr);
-  grid-template-areas: "room copy food";
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.82fr) minmax(0, 1.25fr);
+  grid-template-areas: 'room copy food';
   align-items: center;
-  gap: 27px;
+  gap: 24px;
 }
 .demo-copy {
   grid-area: copy;
@@ -35,11 +35,11 @@
   margin-top: 24px;
 }
 .demo-panel {
+  container: room / inline-size;
   --orbit-ink: #d4dfd7;
   grid-area: room;
   align-self: stretch;
-  background:
-    radial-gradient(ellipse at 45% 15%, #3d4940, transparent 70%), #22292a;
+  background: radial-gradient(ellipse at 45% 15%, #3d4940, transparent 70%), #22292a;
   border-radius: 14px;
   border: 1px solid #96ac8c44;
   overflow: hidden;
@@ -63,7 +63,7 @@
   letter-spacing: 0;
 }
 .scene {
-  height: 320px;
+  height: 440px;
   display: grid;
   place-items: center;
   perspective: 1000px;
@@ -78,9 +78,8 @@
   width: 260px;
   height: 260px;
   transform-style: preserve-3d;
-  transform: translateY(24px) rotateX(var(--tilt, 57deg))
-    rotateZ(var(--rotation));
-  scale: 0.76;
+  transform: translateY(24px) rotateX(var(--tilt, 57deg)) rotateZ(var(--rotation));
+  scale: 1.12;
 }
 .scene.smooth-view .room {
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -106,7 +105,7 @@
 }
 .floor::before,
 .floor::after {
-  content: "";
+  content: '';
   position: absolute;
   background: linear-gradient(#a1805c, #59422d);
   transform-origin: top left;
@@ -300,7 +299,7 @@
   background: #ffffff1a;
   border-color: #bcd1ad;
 }
-.demo-toolbar button[aria-pressed="true"] {
+.demo-toolbar button[aria-pressed='true'] {
   background: #bcd0af;
   border-color: #bcd0af;
   color: #233425;
@@ -316,8 +315,7 @@
   margin: 14px 24px 20px;
 }
 .evening {
-  background:
-    radial-gradient(ellipse at 45% 15%, #53442e, transparent 70%), #202329;
+  background: radial-gradient(ellipse at 45% 15%, #53442e, transparent 70%), #202329;
 }
 .evening .room img {
   filter: sepia(0.2) saturate(0.8) brightness(0.82);
@@ -332,10 +330,25 @@ app-sandwich {
   align-self: stretch;
   min-width: 0;
 }
-@media (max-width: 1050px) {
+@container room (max-width: 400px) {
+  .room {
+    scale: 0.96;
+  }
+}
+@container room (max-width: 340px) {
+  .room {
+    scale: 0.84;
+  }
+}
+@container room (max-width: 310px) {
+  .room {
+    scale: 0.76;
+  }
+}
+@media (max-width: 1150px) {
   .demo-layout {
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "copy copy" "room food";
+    grid-template-areas: 'copy copy' 'room food';
     gap: 32px;
   }
   .demo-copy {
@@ -346,30 +359,21 @@ app-sandwich {
   .demo-copy h2 {
     font-size: clamp(2rem, 4vw, 3rem);
   }
-  .scene {
-    height: 340px;
-  }
-  .room {
-    scale: 0.78;
-  }
 }
 @media (max-width: 700px) {
   .demo-layout {
     grid-template-columns: 1fr;
-    grid-template-areas: "copy" "room" "food";
+    grid-template-areas: 'copy' 'room' 'food';
   }
   .demo-panel,
   app-sandwich {
-    max-width: 500px;
+    max-width: 640px;
     width: 100%;
     margin-inline: auto;
   }
 }
-@media (max-width: 390px) {
-  .room {
-    scale: 0.68;
-  }
-  .scene {
-    height: 320px;
+@media (max-width: 600px) {
+  .demo-layout {
+    width: calc(100% - 24px);
   }
 }
