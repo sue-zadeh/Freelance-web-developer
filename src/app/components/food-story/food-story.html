@@ -8,7 +8,7 @@
       class="food-scene"
       [attr.data-stage]="stage()"
       role="img"
-      aria-label="A food story: a chicken drumstick rests on the counter and turns golden while you watch. As you scroll, five pieces move from beside the pot into it."
+      aria-label="A food story: a chicken drumstick rests on the counter and turns golden while you watch. As you scroll, five pieces lift from beside the pot, clear the rim and drop through the opening."
     >
       <div class="food-light" [style.opacity]="0.45 + coating() * 0.55" aria-hidden="true"></div>
       <div class="food-artboard" aria-hidden="true">
@@ -54,6 +54,7 @@
         @for (piece of positionedPieces(); track piece.index) {
           <div
             class="chicken-piece"
+            [attr.data-entry-phase]="piece.entryPhase"
             [class.is-placed]="piece.placed"
             [class.hero-piece]="piece.hero"
             [style.transform]="piece.transform"

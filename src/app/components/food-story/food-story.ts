@@ -46,17 +46,17 @@ export class FoodStoryComponent {
   readonly reducedMotion = signal(false);
   private readonly pieces = [
     { x: 62, y: 72, turn: -18, fromX: -117, fromY: 162 },
-    { x: 20, y: 68, turn: -16, fromX: -102, fromY: 176 },
-    { x: 96, y: 78, turn: 22, fromX: -72, fromY: 180 },
-    { x: 42, y: 100, turn: 24, fromX: -125, fromY: 170 },
-    { x: 84, y: 103, turn: -14, fromX: -38, fromY: 178 },
+    { x: 42, y: 68, turn: -16, fromX: -126, fromY: 176 },
+    { x: 82, y: 78, turn: 22, fromX: -116, fromY: 180 },
+    { x: 54, y: 100, turn: 24, fromX: -125, fromY: 170 },
+    { x: 76, y: 103, turn: -14, fromX: -118, fromY: 178 },
   ];
   private step(start: number, duration: number, progress = this.progress()): number {
     const value = Math.min(1, Math.max(0, (progress - start) / duration));
     return value * value * (3 - 2 * value);
   }
   readonly stage = computed(() => {
-    if (this.progress() >= 0.96) return 'served';
+    if (this.progress() >= 0.98) return 'served';
     if (this.progress() > 0.13 || this.pot() > 0.3) return 'gathering';
     if (this.coating() >= 0.995) return 'golden';
     return this.coating() > 0.001 ? 'crisping' : 'fresh';
@@ -66,31 +66,44 @@ export class FoodStoryComponent {
   );
   readonly positionedPieces = computed(() =>
     this.pieces.map((piece, index) => {
-      const movement = this.step(0.23 + index * 0.125, 0.22);
-      const remaining = 1 - movement;
+      const movement = this.step(0.18 + index * 0.12, 0.32);
+      const lift = this.step(0, 0.4, movement);
+      const cross = this.step(0.4, 0.3, movement);
+      const drop = this.step(0.7, 0.3, movement);
       const number = (value: number) => Math.round(value * 1000) / 1000;
-      // A short lift from the neighbouring counter to the rim, never a fall from above.
+      // Lift beside the pot before moving sideways. At y=-70 the entire 124×114
+      // sprite clears the back rim (artboard y=273), even while rotated. Only
+      // descend after reaching the centre of the opening, never through a wall.
+      const overRimY = -70;
+      const openingX = 62;
       const x = number(
-        remaining ** 2 * piece.fromX +
-          2 * remaining * movement * (piece.fromX + (piece.x - piece.fromX) * 0.3) +
-          movement ** 2 * piece.x,
+        piece.fromX + (openingX - piece.fromX) * cross + (piece.x - openingX) * drop,
       );
-      const y = number(
-        remaining ** 2 * piece.fromY +
-          2 * remaining * movement * (piece.y + 18) +
-          movement ** 2 * piece.y,
-      );
-      const scale = number(index === 0 ? 1 + remaining * 0.65 : 0.92 + movement * 0.08);
+      const y = number(piece.fromY + (overRimY - piece.fromY) * lift + (piece.y - overRimY) * drop);
+      const scale = number(index === 0 ? 1 + (1 - lift) * 0.65 : 0.92 + lift * 0.08);
+      const rotation = number(35 + (piece.turn - 35) * this.step(0, 0.7, movement));
       return {
         index,
         x,
         y,
+        scale,
+        rotation,
+        entryPhase:
+          movement === 0
+            ? 'resting'
+            : drop === 1
+              ? 'placed'
+              : drop > 0
+                ? 'dropping'
+                : cross > 0
+                  ? 'above-rim'
+                  : 'lifting',
         hero: index === 0,
         placed: movement === 1,
         opacity: index === 0 ? 1 : this.step(0.1 + index * 0.04, 0.12),
-        contactOpacity: remaining,
-        contactTransform: `translateX(${x}px) scaleX(${index === 0 ? number(1 + remaining * 0.65) : 1})`,
-        transform: `translate3d(${x}px, ${y}px, 0) rotate(${number(35 * remaining + piece.turn * movement)}deg) scale(${scale})`,
+        contactOpacity: 1 - lift,
+        contactTransform: `translateX(${piece.fromX}px) scaleX(${number((index === 0 ? 1.65 : 1) - lift * 0.55)})`,
+        transform: `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg) scale(${scale})`,
       };
     }),
   );

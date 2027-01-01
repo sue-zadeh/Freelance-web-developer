@@ -214,27 +214,62 @@ describe('Food story viewing and scroll motion', async () => {
     expect(fixture.nativeElement.querySelector('button, app-orbit-control')).toBeNull();
   });
 
-  it('starts beside the pot on the counter and lifts into the rim without entering from above', () => {
+  it('lifts every whole piece above the rim before crossing, then drops inside the opening without crossing a wall', () => {
     const component = fixture.componentInstance;
     const starting = component.positionedPieces();
     expect(fixture.nativeElement.querySelector('.food-surface')).not.toBeNull();
     expect(fixture.nativeElement.querySelectorAll('.piece-contact')).toHaveLength(5);
     expect(starting.every((piece) => piece.x < 0 && piece.y > 150)).toBe(true);
-    component.progress.set(1);
-    const ending = component.positionedPieces();
-    let previous = starting;
-    for (const progress of [0.2, 0.4, 0.6, 0.8, 1]) {
-      component.progress.set(progress);
-      const current = component.positionedPieces();
-      current.forEach((piece, index) => {
-        expect(piece.x).toBeGreaterThanOrEqual(previous[index].x);
-        expect(piece.x).toBeLessThanOrEqual(ending[index].x);
-        expect(piece.y).toBeLessThanOrEqual(previous[index].y);
-        expect(piece.y).toBeGreaterThanOrEqual(ending[index].y);
-        expect(piece.y).toBeGreaterThan(0);
+    const crossed = new Set<number>();
+    const dropped = new Set<number>();
+    for (let sample = 0; sample <= 1000; sample++) {
+      component.progress.set(sample / 1000);
+      component.positionedPieces().forEach((piece, index) => {
+        const angle = (piece.rotation * Math.PI) / 180;
+        // Full rotated 124×114 sprite bounds, not just its centre point.
+        const halfWidth =
+          (Math.abs(Math.cos(angle)) * 62 + Math.abs(Math.sin(angle)) * 57) * piece.scale;
+        const halfHeight =
+          (Math.abs(Math.sin(angle)) * 62 + Math.abs(Math.cos(angle)) * 57) * piece.scale;
+        if (piece.entryPhase === 'lifting') {
+          expect(piece.x).toBe(starting[index].x);
+          if (piece.y < starting[index].y - 1) expect(piece.contactOpacity).toBeLessThan(1);
+        }
+        if (piece.entryPhase === 'above-rim') {
+          expect(250 + piece.y + halfHeight).toBeLessThan(273);
+          expect(piece.contactOpacity).toBe(0);
+          crossed.add(index);
+        }
+        if (piece.entryPhase === 'dropping' || piece.entryPhase === 'placed') {
+          expect(crossed.has(index)).toBe(true);
+          expect(210 + piece.x - halfWidth).toBeGreaterThan(165);
+          expect(210 + piece.x + halfWidth).toBeLessThan(395);
+          expect(piece.y).toBeGreaterThanOrEqual(-70);
+          expect(piece.y).toBeLessThanOrEqual(103);
+          dropped.add(index);
+        }
       });
-      previous = current;
     }
+    expect(crossed.size).toBe(5);
+    expect(dropped.size).toBe(5);
+    expect(component.positionedPieces().every((piece) => piece.placed)).toBe(true);
+  });
+
+  it('reverses through the same over-rim path and keeps the settled pieces behind the front rim', () => {
+    const component = fixture.componentInstance;
+    component.progress.set(0.34);
+    const outward = component.positionedPieces();
+    component.progress.set(1);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('[data-entry-phase="placed"]')).toHaveLength(5);
+    expect(
+      fixture.nativeElement
+        .querySelector('.pot-front')
+        .previousElementSibling.classList.contains('chicken-piece'),
+    ).toBe(true);
+    component.progress.set(0.34);
+    fixture.detectChanges();
+    expect(component.positionedPieces()).toEqual(outward);
   });
 
   it('shows the pot early after a small scroll while the pieces are still waiting', async () => {
