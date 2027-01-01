@@ -44,13 +44,7 @@
               loading="lazy"
               decoding="async"
             />
-            <span class="project-category">{{
-              project.featured
-                ? 'Featured · Launched'
-                : project.inProgress
-                  ? 'In progress'
-                  : project.categories[0]
-            }}</span>
+            <span class="project-category">{{ project.type }}</span>
           </div>
           <div class="project-body">
             <h3>{{ project.title }}</h3>

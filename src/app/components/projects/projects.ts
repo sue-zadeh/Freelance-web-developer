@@ -7,6 +7,7 @@ export type ProjectFilter = 'All work' | ProjectCategory;
 
 export interface StudioProject {
   title: string;
+  type: string;
   categories: readonly ProjectCategory[];
   image: string;
   description: string;
@@ -20,6 +21,7 @@ export interface StudioProject {
 export const STUDIO_PROJECTS: readonly StudioProject[] = [
   {
     title: 'SAMCT Villages',
+    type: 'Retirement village platform',
     categories: ['Business websites', 'Organisations & communities', 'Admin dashboards'],
     image: '/images/samct.webp',
     description:
@@ -34,6 +36,7 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
   },
   {
     title: 'Lion & Sun Society',
+    type: 'Organisation website',
     categories: ['Organisations & communities', 'Admin dashboards'],
     image: '/images/lionandsun.webp',
     description:
@@ -48,6 +51,7 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
   },
   {
     title: 'ShowerPower',
+    type: 'Business website',
     categories: ['Business websites'],
     image: '/images/showerpower.webp',
     description:
@@ -61,6 +65,7 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
   },
   {
     title: 'FieldSafe',
+    type: 'Operations dashboard',
     categories: ['Admin dashboards', 'Organisations & communities'],
     image: '/images/fieldsafe.webp',
     description:
@@ -73,6 +78,7 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
   },
   {
     title: 'Lodge Matariki 476',
+    type: 'Membership website',
     categories: ['Organisations & communities', 'Admin dashboards'],
     image: '/images/lodge.webp',
     description:
@@ -86,6 +92,7 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
   },
   {
     title: 'Smart Panel Homes',
+    type: 'Business website',
     categories: ['Business websites'],
     image: '/images/smartpanel.webp',
     description:
@@ -98,6 +105,7 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
   },
   {
     title: 'Voting Center',
+    type: 'Voting application',
     categories: ['Admin dashboards'],
     image: '/images/voting.webp',
     description:
@@ -110,6 +118,7 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
   },
   {
     title: 'TreeTalk',
+    type: 'Community app',
     categories: ['Organisations & communities'],
     image: '/images/treetalk.webp',
     description:
@@ -122,6 +131,7 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
   },
   {
     title: 'Senior Healthcare',
+    type: 'Healthcare website',
     categories: ['Business websites'],
     image: '/images/healthcare.webp',
     description:

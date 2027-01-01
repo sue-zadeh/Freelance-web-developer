@@ -98,13 +98,18 @@ check('Portfolio launch status, ordering and owner features survive prerendering
   const cards = document.querySelectorAll('.project-card');
   assert.equal(cards[0].querySelector('h3').textContent, 'SAMCT Villages');
   assert.equal(cards[0].querySelector('a').getAttribute('href'), 'https://samplvillages.org.nz/');
-  assert.ok(cards[0].querySelector('.project-category').textContent.includes('Launched'));
+  assert.equal(
+    cards[0].querySelector('.project-category').textContent,
+    'Retirement village platform',
+  );
+  assert.ok(cards[0].querySelector('.project-body > p').textContent.includes('launched platform'));
   assert.equal(cards[8].querySelector('h3').textContent, 'Senior Healthcare');
   assert.equal(
     cards[1].querySelector('a').getAttribute('href'),
     'https://lionandsunsociety.org.nz/',
   );
-  assert.ok(cards[1].querySelector('.project-category').textContent.includes('Launched'));
+  assert.equal(cards[1].querySelector('.project-category').textContent, 'Organisation website');
+  assert.ok(cards[1].querySelector('.project-body > p').textContent.includes('launched bilingual'));
   assert.ok(!cards[1].textContent.includes('frontend preview'));
   assert.ok(!html.includes('lionandsun.up.railway.app'));
   assert.ok(cards[1].textContent.includes('email notifications'));

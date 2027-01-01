@@ -73,6 +73,7 @@
   position: absolute;
   top: 13px;
   left: 13px;
+  max-width: calc(100% - 26px);
   border-radius: 30px;
   background: #f9f7f1f2;
   color: #393144;

@@ -206,13 +206,13 @@ describe('One-page studio experience', () => {
     expect(link.textContent).toContain('Visit website');
     expect(link.getAttribute('rel')).toContain('noopener');
     expect(link.closest('article')?.querySelector('.project-category')?.textContent).toContain(
-      'Launched',
+      'Organisation website',
     );
     expect(link.closest('article')?.textContent).not.toContain('In progress');
     expect(link.closest('article')?.textContent).not.toContain('frontend preview');
     expect(
-      page.querySelectorAll('article')[8].querySelector('.project-category')?.textContent,
-    ).toContain('In progress');
+      page.querySelectorAll('article')[8].querySelector('.project-private')?.textContent,
+    ).toContain('In development');
     expect(page.querySelectorAll('.project-details')).toHaveLength(9);
   });
   it('features the launched SAMCT platform first and keeps Senior Healthcare last', () => {
@@ -221,13 +221,17 @@ describe('One-page studio experience', () => {
     const page = fixture.nativeElement as HTMLElement;
     const cards = page.querySelectorAll('article');
     expect(cards[0].querySelector('h3')?.textContent).toBe('SAMCT Villages');
-    expect(cards[0].querySelector('.project-category')?.textContent).toContain('Launched');
+    expect(cards[0].querySelector('.project-category')?.textContent).toBe(
+      'Retirement village platform',
+    );
+    expect(cards[0].querySelector('.project-body > p')?.textContent).toContain('launched platform');
     expect(cards[0].querySelector('a')?.getAttribute('href')).toBe('https://samplvillages.org.nz/');
     expect(cards[0].querySelector('a')?.textContent).toContain('Visit website');
     expect(cards[8].querySelector('h3')?.textContent).toBe('Senior Healthcare');
     const lion = cards[1];
     expect(lion.querySelector('a')?.getAttribute('href')).toBe('https://lionandsunsociety.org.nz/');
-    expect(lion.querySelector('.project-category')?.textContent).toContain('Launched');
+    expect(lion.querySelector('.project-category')?.textContent).toBe('Organisation website');
+    expect(lion.querySelector('.project-body > p')?.textContent).toContain('launched bilingual');
     expect(lion.textContent).toContain('donation page');
     expect(lion.textContent).toContain('email notifications');
     expect(lion.textContent).toContain('private owner area');
